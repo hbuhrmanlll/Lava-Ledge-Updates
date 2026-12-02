@@ -787,7 +787,7 @@ body{background:#120907}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.6.0';
+const VERSION='1.6.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 const rand=n=>Math.floor(Math.random()*n);
@@ -3732,8 +3732,47 @@ function sideWall(g,dir,base,amp,par,seed,fill,rim){
   sx.beginPath();const ex=dir<0?-2:W+2;sx.moveTo(ex,-60);const pts=[];
   for(let j=j0;j<=j1;j++){const y=j*step+scroll;const x=dir<0?base+hsh(j*7.3+seed)*amp:W-base-hsh(j*5.1+seed+9)*amp;pts.push([x,y]);sx.lineTo(x,y);}
   sx.lineTo(ex,H+60);sx.closePath();sx.fillStyle=fill;sx.fill();
+  sx.save();sx.clip();rockOver(seed*137,scroll,par>.5?.95:.7,par>.5?.55:.4);
+  // the edge facing the lava catches its light
+  const eg=sx.createLinearGradient(0,0,0,H);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,`rgba(${PAL.glow},${par>.5?.16:.08})`);sx.strokeStyle=eg;sx.lineWidth=par>.5?16:10;sx.beginPath();pts.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.stroke();sx.restore();
   if(rim){sx.beginPath();pts.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.strokeStyle=rim;sx.lineWidth=2;sx.stroke();}
 }
+
+/* ---- Painted textures: drawn once, then reused every frame as repeating patterns ---- */
+const TEX={pal:null,rockP:null,crustP:null};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// grey rock grain: soft lumps, cracks and speckles around middle grey, for the 'overlay' blend (grey = no change)
+function makeRock(){const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=mulberry(7);
+  x.fillStyle='#808080';x.fillRect(0,0,S,S);
+  const wrap=f=>{for(const ox of[-S,0,S])for(const oy of[-S,0,S])f(ox,oy);};
+  for(const[n,rad,a]of[[36,130,.2],[110,55,.18],[380,20,.16],[1400,6,.2]])for(let i=0;i<n;i++){const px=r()*S,py=r()*S,rr=rad*(.6+r()*.8),col=r()<.5?'255,255,255':'0,0,0',sy=.55+r()*.5;
+    wrap((ox,oy)=>{const gx=px+ox,gy=py+oy;if(gx+rr<0||gx-rr>S||gy+rr<0||gy-rr>S)return;x.save();x.translate(gx,gy);x.scale(1,sy);const g=x.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(-rr,-rr,rr*2,rr*2);x.restore();});}
+  x.lineCap='round';x.lineJoin='round';
+  for(let i=0;i<30;i++){let px=r()*S,py=r()*S,ang=r()*6.283;const pts=[[px,py]],n=3+(r()*8|0);for(let k=0;k<n;k++){ang+=(r()-.5)*1.5;const l=8+r()*24;px+=Math.cos(ang)*l;py+=Math.sin(ang)*l;pts.push([px,py]);}
+    const w=1.4+r()*2;wrap((ox,oy)=>{const line=(dy,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();pts.forEach(([a,b],k)=>k?x.lineTo(a+ox,b+oy+dy):x.moveTo(a+ox,b+oy+dy));x.stroke();};
+      line(w*.9,'rgba(255,255,255,.28)',w);line(0,'rgba(0,0,0,.7)',w);});}
+  for(let i=0;i<6000;i++){x.fillStyle=r()<.5?'rgba(255,255,255,.22)':'rgba(0,0,0,.28)';const z=1+r()*1.6;x.fillRect(r()*S,r()*S,z,z);}
+  return c;}
+// cooling crust on the lava: dark plates with glowing cracks between them (a seamless Voronoi pattern)
+function makeCrust(P){const S=320,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),img=x.createImageData(S,S),d=img.data,r=mulberry(11);
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const dk=hex(P.lava[3]),hi=hex(P.lava[0]),mid=hex(P.lava[1]);
+  // plates of different sizes; about a third are melted thin so the lava glows through
+  const pts=[];for(let i=0;i<26;i++){const v=r();pts.push([r()*S,r()*S,v<.3?.12+v*.5:.55+r()*.45]);}
+  const T=6.2832/S,sm=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+  for(let py=0;py<S;py++)for(let px=0;px<S;px++){
+    // bend the space a little so the cracks wiggle instead of running straight (whole-number waves keep the tile seamless)
+    const wx=px+9*Math.sin(py*T*3+1.3)+4*Math.sin((px+py)*T*7),wy=py+9*Math.sin(px*T*2+.4)+4*Math.sin((px-py)*T*6+2);
+    let f1=1e9,f2=1e9,c1=0;
+    for(const q of pts){let dx=Math.abs(((wx-q[0])%S+S)%S),dy=Math.abs(((wy-q[1])%S+S)%S);if(dx>S/2)dx=S-dx;if(dy>S/2)dy=S-dy;const dd=dx*dx+dy*dy;if(dd<f1){f2=f1;f1=dd;c1=q[2];}else if(dd<f2)f2=dd;}
+    const e=Math.sqrt(f2)-Math.sqrt(f1),k=Math.min(1,e/18);
+    const grain=1;
+    const ca=sm((k-.1)/.55)*.85*c1*grain,ga=(1-sm(k/.2))*.9,o=(py*S+px)*4;
+    if(ca>=ga){const sh=.38+.3*c1;d[o]=dk[0]*sh;d[o+1]=dk[1]*sh;d[o+2]=dk[2]*sh;d[o+3]=ca*255;}
+    else{const m=k/.2;d[o]=hi[0]+(mid[0]-hi[0])*m;d[o+1]=hi[1]+(mid[1]-hi[1])*m;d[o+2]=hi[2]+(mid[2]-hi[2])*m;d[o+3]=ga*255;}}
+  x.putImageData(img,0,0);return c;}
+function texReady(P){if(!TEX.rockP)TEX.rockP=sx.createPattern(makeRock(),'repeat');if(TEX.pal!==P){TEX.pal=P;TEX.crustP=sx.createPattern(makeCrust(P),'repeat');}}
+// lay the rock grain over whatever is clipped right now
+function rockOver(ox,oy,a,sc){const p=TEX.rockP;if(!p)return;sx.save();p.setTransform(new DOMMatrix([sc,0,0,sc,ox,oy]));sx.globalCompositeOperation='overlay';sx.globalAlpha=a;sx.fillStyle=p;sx.fillRect(-20,-120,W+40,H+240);sx.restore();}
 const rmq=()=>reduced();
 const hq=()=>typeof FX!=='undefined'&&FX.on; // High quality lava effects (see extras.js)
 let tPrev=performance.now();
@@ -3741,12 +3780,12 @@ function frame(now){
   let dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;if(typeof fxTick==='function')fxTick(dt);if(V.slow>0){V.slow-=dt;dt*=.28;}tClock+=dt;const t=tClock;const rm=reduced();
   V.climb+=(V.climbT-V.climb)*Math.min(1,dt*7);V.lava+=(V.lavaT-V.lava)*Math.min(1,dt*3.2);
   if(V.lavaT<V.pT-.001){V.surge=1;}V.pT=V.lavaT;V.surge=Math.max(0,V.surge-dt*.9);V.shake=Math.max(0,V.shake-dt*2.6);V.win=Math.max(0,V.win-dt*.5);V.flash=Math.max(0,V.flash-dt*2.5);
-  const g=geom(),P=PAL,GL=P.glow;
+  const g=geom(),P=PAL,GL=P.glow;texReady(P);
   sx.save();
   if(V.shake>0&&!rm)sx.translate((Math.random()-.5)*9*V.shake,(Math.random()-.5)*9*V.shake);
   // 1. deep cave background
   let gr=sx.createLinearGradient(0,0,0,g.h);gr.addColorStop(0,P.bg[0]);gr.addColorStop(.55,P.bg[1]);gr.addColorStop(1,P.bg[2]);
-  sx.fillStyle=gr;sx.fillRect(-10,-10,W+20,H+20);
+  sx.fillStyle=gr;sx.fillRect(-10,-10,W+20,H+20);if(hq())rockOver(0,V.climb*g.sp*.15,.3,.8);
   // soft light shafts from above
   sx.globalCompositeOperation='lighter';
   for(let i=0;i<3;i++){const bx=W*(.2+.3*i)+Math.sin(t*.2+i)*14;const sh=sx.createLinearGradient(bx,0,bx-60,g.h*.8);sh.addColorStop(0,`rgba(${P.shaft},.05)`);sh.addColorStop(1,`rgba(${P.shaft},0)`);
@@ -3758,7 +3797,8 @@ function frame(now){
   let wg2=sx.createLinearGradient(0,g.surf-g.h*.7,0,g.surf);wg2.addColorStop(0,P.wall[1]);wg2.addColorStop(1,P.wall[0]);
   drawFalls(g,t,dt,P,GL,rm);const rimA=.2+.09*Math.sin(t*2.3)+V.surge*.25;sideWall(g,-1,W*.02,W*.09,.7,3,wg2,`rgba(${GL},${rimA})`);sideWall(g,1,W*.02,W*.09,.7,4,wg2,`rgba(${GL},${rimA})`);
   // stalactites along the top
-  sx.fillStyle=P.wall[1];for(let i=0;i<9;i++){const x=W*(i+.5)/9+(hsh(i+40)-.5)*30,l=18+hsh(i+60)*46,w=9+hsh(i+80)*12;sx.beginPath();sx.moveTo(x-w,-4);sx.lineTo(x+w,-4);sx.lineTo(x+(hsh(i+3)-.5)*6,l);sx.closePath();sx.fill();}
+  sx.beginPath();for(let i=0;i<9;i++){const x=W*(i+.5)/9+(hsh(i+40)-.5)*30,l=18+hsh(i+60)*46,w=9+hsh(i+80)*12;sx.moveTo(x-w,-4);sx.lineTo(x+w,-4);sx.lineTo(x+(hsh(i+3)-.5)*6,l);sx.closePath();}
+  {const stg=sx.createLinearGradient(0,0,0,64);stg.addColorStop(0,P.wall[1]);stg.addColorStop(1,P.rock[2]);sx.fillStyle=stg;sx.fill();sx.save();sx.clip();rockOver(50,0,.8,.4);sx.restore();}
   if(g.game){if(G.mode==='team')drawTeams(g,t,dt,P,GL);else drawCliff(g,t,P,GL);}
   drawDrips(g,t,dt,P,rm);
   drawLava(g,t,dt,P,GL,rm);
@@ -3790,7 +3830,7 @@ function drawCliff(g,t,P,GL){
   sx.save();sx.shadowColor='rgba(0,0,0,.6)';sx.shadowBlur=30;path();
   const pg=sx.createLinearGradient(g.cx-g.pw,0,g.cx+g.pw,0);pg.addColorStop(0,P.rock[2]);pg.addColorStop(.3,P.rock[1]);pg.addColorStop(.62,P.rock[0]);pg.addColorStop(1,P.rock[2]);
   sx.fillStyle=pg;sx.fill();sx.restore();
-  sx.save();path();sx.clip();
+  sx.save();path();sx.clip();rockOver(g.cx*.37+31,scroll,.9,.5);
   // rock facets, cracks and crystals (seeded, scroll with the climb)
   for(let j=j0;j<=j1;j++){const y=j*step+scroll;
     for(let k=0;k<3;k++){const s=j*11.3+k*5.7;const fxp=g.cx-g.pw+hsh(s)*g.pw*2,fw=30+hsh(s+1)*g.pw*.7,fh=16+hsh(s+2)*30,fy=y+hsh(s+3)*step;
@@ -3817,11 +3857,13 @@ function drawCliff(g,t,P,GL){
   const wob=G&&G.lives===1&&!G.ended&&!rmq()?(G.mode==='team'?G.tsteps[TEAMDRAW]:G.steps):-9;
   for(let i=0;i<=V.total;i++){const y=ledgeY(g,i)+(i===wob?Math.sin(t*46)*1.6:0);if(y<-40||y>g.h+40)continue;const x=ledgeX(g,i)+(i===wob?Math.sin(t*61)*1.8:0),top=i===V.total,w=top?g.pw*1.5:Math.min(92,g.pw*.86),hx=top?g.cx:x;
     sx.fillStyle='rgba(0,0,0,.42)';sx.beginPath();sx.moveTo(hx-w/2+8,y+14);sx.lineTo(hx+w/2-6,y+14);sx.lineTo(hx+w*.2,y+34);sx.lineTo(hx-w*.25,y+30);sx.closePath();sx.fill();
-    // front face
-    sx.beginPath();sx.moveTo(hx-w/2,y+2);sx.lineTo(hx+w/2,y+2);sx.lineTo(hx+w/2-9,y+16);sx.lineTo(hx+w*.12,y+19);sx.lineTo(hx-w/2+11,y+15);sx.closePath();
-    const fg=sx.createLinearGradient(0,y,0,y+19);fg.addColorStop(0,P.ledge[1]);fg.addColorStop(1,P.ledge[2]);sx.fillStyle=fg;sx.fill();
+    // front face (a rough rock slab that narrows underneath)
+    const front=()=>{sx.beginPath();sx.moveTo(hx-w/2,y+2);sx.lineTo(hx+w/2,y+2);sx.lineTo(hx+w/2-6,y+11);sx.lineTo(hx+w/2-14,y+19);sx.lineTo(hx+w*.12,y+23);sx.lineTo(hx-w*.2,y+21);sx.lineTo(hx-w/2+12,y+18);sx.lineTo(hx-w/2+4,y+10);sx.closePath();};
+    front();const fg=sx.createLinearGradient(0,y,0,y+23);fg.addColorStop(0,P.ledge[1]);fg.addColorStop(1,P.ledge[2]);sx.fillStyle=fg;sx.fill();
+    sx.save();sx.clip();rockOver(i*53,y,.75,.33);const ug=sx.createLinearGradient(0,y+8,0,y+24);ug.addColorStop(0,`rgba(${GL},0)`);ug.addColorStop(1,`rgba(${GL},.28)`);sx.fillStyle=ug;sx.fillRect(hx-w/2,y,w,26);sx.restore();
     // top face
-    sx.beginPath();sx.moveTo(hx-w/2-3,y+2);sx.lineTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.lineTo(hx+w/2+3,y+2);sx.closePath();sx.fillStyle=P.ledge[0];sx.fill();
+    sx.beginPath();sx.moveTo(hx-w/2-3,y+2);sx.lineTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.lineTo(hx+w/2+3,y+2);sx.closePath();
+    const tg=sx.createLinearGradient(0,y-5,0,y+2);tg.addColorStop(0,P.ledge[0]);tg.addColorStop(1,P.ledge[1]);sx.fillStyle=tg;sx.fill();sx.save();sx.clip();rockOver(i*53+20,y,.5,.33);sx.restore();
     sx.strokeStyle='rgba(255,240,220,.35)';sx.lineWidth=1.5;sx.beginPath();sx.moveTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.stroke();
     if(i===next&&i<V.total){sx.save();sx.globalAlpha=.45+.3*Math.sin(t*5);sx.strokeStyle=P.lava[0];sx.shadowColor=P.lava[1];sx.shadowBlur=10;sx.lineWidth=2;sx.beginPath();sx.moveTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.stroke();sx.restore();}
     if(top){ // finish flag
@@ -3853,6 +3895,8 @@ function drawLava(g,t,dt,P,GL,rm){
   // glowing veins that flow across the lava
   sx.lineCap='round';for(let i=0;i<4;i++){const y0=s+16+i*24;sx.strokeStyle=`rgba(255,244,170,${.4-i*.07})`;sx.lineWidth=3.2-i*.5;sx.beginPath();
     for(let x=-10;x<=W+10;x+=10){const y=y0+Math.sin(x*.021-t*(2.2+i*.5)+i*2.1)*6+Math.sin(x*.052-t*3.1+i)*2.5;x<-9?sx.moveTo(x,y):sx.lineTo(x,y);}sx.stroke();}
+  if(TEX.crustP){const cp=TEX.crustP;sx.save();sx.globalAlpha=.9;
+    cp.setTransform(new DOMMatrix([.9,0,0,.32,-t*10,s+2]));sx.fillStyle=cp;sx.globalAlpha=.68;sx.fillRect(-10,s-14,W+20,bot-s+20);sx.restore();}
   if(hq())drawCrust(s,t,P);
   // bubbles
   if(!rm&&Math.random()<dt*(hq()?7:4))bubbles.push({x:Math.random()*W,r:4+Math.random()*9,a:0,d:.9+Math.random()*1.2});
