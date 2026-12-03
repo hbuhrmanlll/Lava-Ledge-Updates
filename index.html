@@ -464,6 +464,23 @@ body{background:#120907}
 .fxseg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink2)}
 .fxseg button[aria-checked="true"]{background:linear-gradient(180deg,#ffcf5a,#ff8a1f);color:#2a1206;box-shadow:0 2px 0 #9a4a0c}
 .fxnote{margin:2px 2px 6px;color:var(--ink2);min-height:1em}
+
+/* climber: back view and climbing moves */
+.glim .packB,.glim .hairB{display:none}
+.glim.back .face,.glim.back .packF,.glim.back .chalk,.glim.back .collar,.glim.back .scarf,.glim.back .hat circle{display:none}
+.glim.back .packB,.glim.back .hairB{display:block}
+.glim.climbing .armsD{display:none}.glim.climbing .armsU{display:block}
+.glim.climbing{animation:none}
+.glim.climbing .armUL{animation:reachL .82s ease-in-out}
+.glim.climbing .armUR{animation:reachR .82s ease-in-out}
+.glim.climbing .legL{animation:stepL .82s ease-in-out}
+.glim.climbing .legR{animation:stepR .82s ease-in-out}
+@keyframes reachL{0%{transform:translateY(14px)}18%,45%{transform:translateY(-6px)}62%{transform:translateY(8px)}80%{transform:translateY(-4px)}100%{transform:translateY(10px)}}
+@keyframes reachR{0%{transform:translateY(14px)}18%{transform:translateY(6px)}35%,62%{transform:translateY(-7px)}80%{transform:translateY(6px)}100%{transform:translateY(10px)}}
+@keyframes stepL{0%,15%{transform:none}35%{transform:translate(-2px,-11px)}55%,100%{transform:none}}
+@keyframes stepR{0%,45%{transform:none}65%{transform:translate(2px,-11px)}85%,100%{transform:none}}
+.heroin.land{animation:hland .3s ease-out}
+@keyframes hland{0%{transform:scale(1.1,.86) translateY(2px)}60%{transform:scale(.97,1.04)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -478,6 +495,8 @@ body{background:#120907}
     <linearGradient id="hJacketA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd2ff"/><stop offset=".6" stop-color="#2a8ae0"/><stop offset="1" stop-color="#14509c"/></linearGradient>
     <linearGradient id="hJacketB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a78"/><stop offset=".6" stop-color="#e2452c"/><stop offset="1" stop-color="#99200f"/></linearGradient>
     <linearGradient id="hPack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#5e3719"/></linearGradient>
+    <linearGradient id="hGlove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a060"/><stop offset="1" stop-color="#a5642c"/></linearGradient>
+    <linearGradient id="hPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#36597c"/><stop offset="1" stop-color="#22394f"/></linearGradient>
   </defs>
 </svg>
 
@@ -787,7 +806,7 @@ body{background:#120907}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.6.1';
+const VERSION='1.6.2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 const rand=n=>Math.floor(Math.random()*n);
@@ -3714,8 +3733,29 @@ function geom(){
   return{game,h,cx,pw,feet,sp,surf};
 }
 const ledgeX=(g,i)=>g.cx+(i%2?1:-1)*g.pw*.4;
+/* The climb from one ledge to the next: the climber turns to face the rock, reaches up hand over hand,
+   pulls up to the next ledge, then turns back round and lands. The camera follows once he is most of the way up. */
+const CLIMB={on:false,a:0,b:0,t:0,dur:.82,x0:0,turned:false};let heroPos=0;
+const easeIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function climbReset(){CLIMB.on=false;heroPos=0;const hb=$('#heroBox');if(hb){hb.style.transition='';const hi=$('#gameGlim');hi.style.transform='';const gl=hi.querySelector('.glim');if(gl)gl.classList.remove('climbing','back');}}
+function startClimb(to){const g=geom(),hb=$('#heroBox'),hi=$('#gameGlim'),gl=hi.querySelector('.glim');
+  if(reduced()||!g.game){CLIMB.on=false;heroPos=to;V.climbT=to;placeHero();return;}
+  CLIMB.x0=parseFloat(hb.style.left)||ledgeX(g,to-1);CLIMB.a=CLIMB.on?heroPos:to-1;CLIMB.b=to;CLIMB.t=CLIMB.on?.12:0;CLIMB.on=true;CLIMB.turned=true;
+  hb.style.transition='none';if(gl){gl.classList.remove('climbing');void gl.getBoundingClientRect();gl.classList.add('climbing','back');}}
+function climbTick(g,dt){if(!CLIMB.on)return;if(!G||cur!=='game'||G.mode==='team'){CLIMB.on=false;return;}
+  CLIMB.t+=dt;const p=Math.min(1,CLIMB.t/CLIMB.dur),m=p<.16?0:p>.86?1:easeIO((p-.16)/.7);
+  heroPos=CLIMB.a+(CLIMB.b-CLIMB.a)*m;V.climbT=p>.72?CLIMB.b:CLIMB.a;
+  const hb=$('#heroBox'),hi=$('#gameGlim'),gl=hi.querySelector('.glim'),dir=CLIMB.b%2?1:-1;
+  // up the rock first, then across onto the ledge
+  const mx=easeIO(Math.min(1,Math.max(0,(m-.25)/.75))),x=CLIMB.x0+(ledgeX(g,CLIMB.b)-CLIMB.x0)*mx;
+  const pull=Math.sin(m*Math.PI*3)*2.2*(1-m); // a small heave on each pull
+  hb.style.left=x+'px';hb.style.top=(g.feet+(V.climb-heroPos)*g.sp-pull)+'px';
+  hi.style.transform=`rotate(${(p<.86?dir*5*Math.sin(Math.min(1,p/.3)*Math.PI/2):0).toFixed(2)}deg)`;
+  if(p>=.86&&CLIMB.turned){CLIMB.turned=false;if(gl)gl.classList.remove('back');}
+  if(p>=1){CLIMB.on=false;if(gl)gl.classList.remove('climbing');hi.style.transform='';hb.style.transition='';hi.classList.remove('jump','land');void hi.offsetWidth;hi.classList.add('land');
+    burst(x,g.feet-4,{n:9,colors:['#d9c2ae','#a48672','#ffe0a0'],speed:110,g:260,kind:'dot',life:.55});placeHero();}}
 const ledgeY=(g,i)=>g.feet+(V.climb-i)*g.sp;
-function placeHero(){const g=geom();if(!g.game)return;if(G.mode==='team')return placeTeams(g);const hb=$('#heroBox');const step=G.steps||0;
+function placeHero(){const g=geom();if(!g.game)return;if(G.mode==='team')return placeTeams(g);if(CLIMB.on)return;const hb=$('#heroBox');const step=G.steps||0;
   const hh=clamp(g.h*.2,62,96);hb.style.width=(hh*100/124)+'px';hb.style.height=hh+'px';
   hb.style.left=ledgeX(g,step)+'px';hb.style.top=g.feet+'px';}
 function tgeom(g,k){return{...g,cx:W/2+(k?1:-1)*Math.min(W*.235,210),pw:clamp(W*.165,56,112)};}
@@ -3778,7 +3818,7 @@ const hq=()=>typeof FX!=='undefined'&&FX.on; // High quality lava effects (see e
 let tPrev=performance.now();
 function frame(now){
   let dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;if(typeof fxTick==='function')fxTick(dt);if(V.slow>0){V.slow-=dt;dt*=.28;}tClock+=dt;const t=tClock;const rm=reduced();
-  V.climb+=(V.climbT-V.climb)*Math.min(1,dt*7);V.lava+=(V.lavaT-V.lava)*Math.min(1,dt*3.2);
+  climbTick(geom(),dt);V.climb+=(V.climbT-V.climb)*Math.min(1,dt*7);V.lava+=(V.lavaT-V.lava)*Math.min(1,dt*3.2);
   if(V.lavaT<V.pT-.001){V.surge=1;}V.pT=V.lavaT;V.surge=Math.max(0,V.surge-dt*.9);V.shake=Math.max(0,V.shake-dt*2.6);V.win=Math.max(0,V.win-dt*.5);V.flash=Math.max(0,V.flash-dt*2.5);
   const g=geom(),P=PAL,GL=P.glow;texReady(P);
   sx.save();
@@ -3987,26 +4027,36 @@ addEventListener('resize',resize);
 
 /* ================= CLIMBER (mascot) ================= */
 function glimSVG(jacket){return glimRaw().replaceAll('url(#hJacket)',`url(#${jacket||'hJacket'})`);}
-function glimRaw(){const o='stroke="#2a1410" stroke-width="2.4" stroke-linejoin="round"';return `<svg class="glim" viewBox="0 0 100 124" aria-hidden="true">
+function glimRaw(){const o='stroke="#2a1410" stroke-width="2.4" stroke-linejoin="round"',t='stroke="#2a1410" stroke-width="1.6" stroke-linejoin="round"';
+  const glove=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#hGlove)" ${o}/><path d="M${x-r*.55} ${y-r*.15} q${r*.55} ${-r*.5} ${r*1.1} 0" stroke="rgba(255,255,255,.45)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const coil=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="11" ry="6" fill="none" stroke="#2a1410" stroke-width="6"/><ellipse cx="${cx}" cy="${cy}" rx="11" ry="6" fill="none" stroke="#e9c46a" stroke-width="3.6"/><ellipse cx="${cx}" cy="${cy-1.5}" rx="8" ry="3.6" fill="none" stroke="#c94f2c" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  return `<svg class="glim" viewBox="0 0 100 124" aria-hidden="true">
 <ellipse cx="50" cy="119" rx="25" ry="4.5" fill="rgba(0,0,0,.38)"/>
-<rect x="23" y="60" width="54" height="40" rx="15" fill="url(#hPack)" ${o}/>
-<rect x="34" y="92" width="14" height="19" rx="5" fill="#2d4a66" ${o}/><rect x="52" y="92" width="14" height="19" rx="5" fill="#2d4a66" ${o}/>
-<path d="M30 117 v-6 a6 6 0 0 1 6 -6 h10 a4 4 0 0 1 4 4 v8 z" fill="#6b3d22" ${o}/><path d="M70 117 v-6 a6 6 0 0 0 -6 -6 h-10 a4 4 0 0 0 -4 4 v8 z" fill="#6b3d22" ${o}/>
-<path d="M32 113 h16 M52 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/>
-<g class="armsD"><rect x="20" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(14 26 68)"/><circle cx="21" cy="92" r="6.5" fill="#f7bd8a" ${o}/>
-<rect x="67" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-14 74 68)"/><circle cx="79" cy="92" r="6.5" fill="#f7bd8a" ${o}/></g>
-<g class="armsU"><rect x="17" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-22 24 70)"/><circle cx="13" cy="42" r="6.5" fill="#f7bd8a" ${o}/>
-<rect x="70" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(22 76 70)"/><circle cx="87" cy="42" r="6.5" fill="#f7bd8a" ${o}/></g>
+<g class="packF"><rect x="23" y="60" width="54" height="40" rx="15" fill="url(#hPack)" ${o}/><g transform="translate(70 70) rotate(70)">${coil(0,0)}</g></g>
+<g class="legL"><rect x="34" y="91" width="14" height="20" rx="5" fill="url(#hPants)" ${o}/><path d="M30 117 v-6 a6 6 0 0 1 6 -6 h10 a4 4 0 0 1 4 4 v8 z" fill="#6b3d22" ${o}/><path d="M32 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/><path d="M34.5 97 h13" stroke="#e8432b" stroke-width="3.2" stroke-linecap="round"/></g>
+<g class="legR"><rect x="52" y="91" width="14" height="20" rx="5" fill="url(#hPants)" ${o}/><path d="M70 117 v-6 a6 6 0 0 0 -6 -6 h-10 a4 4 0 0 0 -4 4 v8 z" fill="#6b3d22" ${o}/><path d="M52 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/><path d="M52.5 97 h13" stroke="#e8432b" stroke-width="3.2" stroke-linecap="round"/></g>
+<g class="armsD"><rect x="20" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(14 26 68)"/>${glove(21,92,6.5)}
+<rect x="67" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-14 74 68)"/>${glove(79,92,6.5)}</g>
+<g class="armsU"><g class="armUL"><rect x="17" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-22 24 70)"/>${glove(13,42,6.5)}</g>
+<g class="armUR"><rect x="70" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(22 76 70)"/>${glove(87,42,6.5)}</g></g>
 <rect x="29" y="62" width="42" height="38" rx="15" fill="url(#hJacket)" ${o}/>
 <path d="M36 70 q-2 12 0 22" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
-<rect x="30" y="87" width="40" height="7" fill="#3a2418"/><rect x="45" y="85.5" width="10" height="10" rx="2.5" fill="#ffd24a" stroke="#2a1410" stroke-width="1.6"/>
-<path d="M28 66 Q50 80 72 66 L72 59 Q50 71 28 59Z" fill="#f0492f" ${o}/><path class="scarf" d="M61 70 l9 15 l-10 -3 z" fill="#c9341f" ${o}/>
+<path d="M66 70 q2 10 0 20" stroke="rgba(0,0,0,.18)" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M50 63 v22" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/><circle cx="50" cy="70" r="1.4" fill="#2a1410"/><circle cx="50" cy="77" r="1.4" fill="#2a1410"/>
+<rect x="29.5" y="86" width="41" height="7.5" rx="2" fill="#e8432b" ${t}/><rect x="45" y="85" width="10" height="10" rx="2.5" fill="#cfd6dc" ${t}/><rect x="47.5" y="87.5" width="5" height="5" rx="1" fill="#7d8890"/>
+<path d="M66 92 a4.2 5.6 0 1 0 0.1 0" fill="none" stroke="#ffb000" stroke-width="2.6"/><path d="M66 92 a4.2 5.6 0 1 0 0.1 0" fill="none" stroke="#2a1410" stroke-width=".9"/>
+<g class="chalk"><path d="M29 89 h9 v8 a4.5 4.5 0 0 1 -9 0 z" fill="#f4efe6" ${t}/><path d="M29 89 h9" stroke="#3aa0e8" stroke-width="2.4"/></g>
+<g class="packB"><rect x="25" y="58" width="50" height="45" rx="14" fill="url(#hPack)" ${o}/><path d="M27 70 Q50 58 73 70 L73 62 Q50 52 27 62Z" fill="#7a4a26" ${o}/>
+<rect x="36" y="78" width="28" height="16" rx="5" fill="#8a5530" ${t}/><path d="M38 84 h24" stroke="#5e3719" stroke-width="1.6"/><circle cx="50" cy="67" r="2.2" fill="#ffd24a" ${t}/>
+${coil(50,101)}<path d="M33 60 v-6 M67 60 v-6" stroke="#2a1410" stroke-width="5" stroke-linecap="round"/></g>
+<path class="collar" d="M28 66 Q50 80 72 66 L72 59 Q50 71 28 59Z" fill="#f0492f" ${o}/><path class="scarf" d="M61 70 l9 15 l-10 -3 z" fill="#c9341f" ${o}/>
 <circle cx="24" cy="45" r="5.5" fill="#f7bd8a" ${o}/><circle cx="76" cy="45" r="5.5" fill="#f7bd8a" ${o}/>
 <circle cx="50" cy="42" r="26.5" fill="url(#hSkin)" ${o}/>
-<circle cx="33" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/><circle cx="67" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/>
+<g class="face"><circle cx="33" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/><circle cx="67" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/>
 <g class="eyes"><ellipse cx="40" cy="44" rx="5.2" ry="6.8" fill="#2a1410"/><ellipse cx="60" cy="44" rx="5.2" ry="6.8" fill="#2a1410"/><circle cx="42" cy="41" r="2.2" fill="#fff"/><circle cx="62" cy="41" r="2.2" fill="#fff"/><circle cx="38.6" cy="47" r="1" fill="#fff" opacity=".7"/><circle cx="58.6" cy="47" r="1" fill="#fff" opacity=".7"/></g>
 <path class="browL" d="M33 34 q6 -4 12 -1" stroke="#2a1410" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="browR" d="M55 33 q6 -3 12 1" stroke="#2a1410" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<path class="mouth" d="M41 55 Q50 64 59 55" stroke="#2a1410" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="mouth" d="M41 55 Q50 64 59 55" stroke="#2a1410" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="hairB"><path d="M23.6 44 A26.5 26.5 0 0 1 76.4 44 Q76 58 66 64 Q50 70 34 64 Q24 58 23.6 44Z" fill="#6a3b1f" ${o}/><path d="M33 50 q4 8 2 12 M45 54 q2 8 0 12 M57 54 q-1 8 1 12 M68 50 q-3 8 -2 12" stroke="#4a2612" stroke-width="2" fill="none" stroke-linecap="round"/></g>
 <g class="hat">${hatSVG(S.shop.eq.hat)}</g>
 <path class="sweat" d="M82 26 q5 8 0 12 q-5 -4 0 -12z" fill="#9fe0ff" stroke="#2a1410" stroke-width="1.4"/>
 </svg>`;}
@@ -4113,7 +4163,7 @@ function newWord(){
   if(G.mode==='endless'&&G.carry!=null){G.lives=G.carry;G.carry=null;}
   G.clue = G.mode==='daily' || G.diff==='easy' || G.age==='kids' || (G.mode==='party'&&!!w.c);
   V.total=letters.length;V.climbT=0;V.climb=-1.2;V.lavaT=1;V.lava=1.25;V.win=0;
-  const hb=$('#heroBox');hb.style.transition='none';hb.classList.remove('rescued','party','wob');
+  climbReset();const hb=$('#heroBox');hb.style.transition='none';hb.classList.remove('rescued','party','wob');
   renderLives();renderWord();renderKB();renderClue();renderPowers();updateHUD();
   placeHero();void hb.offsetWidth;hb.style.transition=''; // place the climber after the word and keyboard have their final size
   setGlim(curGlim(),'happy');
@@ -4164,7 +4214,7 @@ function guess(L,{free=false}={}){
     const tiles=$$('.tile').filter(t=>t.dataset.ch===L);const isGold=L===G.golden;
     // every copy of the letter shows at the same moment
     tiles.forEach(t=>{t.textContent=L;t.classList.add('on');if(isGold)t.classList.add('gold');});
-    if(G.mode==='team')teamStep();else{G.steps++;V.climbT=G.steps;}heroJump();
+    if(G.mode==='team'){teamStep();heroJump();}else{G.steps++;startClimb(G.steps);}
     const hb=curBox().getBoundingClientRect();
     if(!free){G.combo++;const mult=1+.25*Math.min(G.combo-1,8);const pts=Math.round(10*tiles.length*mult*DIFF[G.diff].mult);G.score+=pts;
       floaty('+'+pts,hb.left+hb.width/2,hb.top-6);
@@ -4791,7 +4841,7 @@ renderMenu=function(){_renderMenuEndless();const b=S.stats.bestClimb||0;$('#endl
 {const rb=$('#restartBtn'),_restart=rb.onclick;rb.onclick=()=>{if(!G){closeModal('#pauseModal');return;}if(G.mode==='endless'){closeModal('#pauseModal');startGame('endless',{age:G.age,diff:G.diff,cat:G.cat});return;}_restart();};}
 {const _resumeE=resume;resume=function(){_resumeE();if(G&&G.mode==='endless'&&G.waitNext){G.waitNext=false;newWord();}};$('#resumeBtn').onclick=resume;}
 
-window.__glimmer={show:id=>show(id),startGame:(m,o)=>startGame(m,o),get G(){return G},get TR(){return TR},HAVE,music:s=>music(s),get S(){return S},guess:(l)=>guess(l),get SHOP(){return SHOP},get TROPHIES(){return TROPHIES},get V(){return V},checkTrophies,mtnName,shopTap,albumAdd,chooseWord,pool,save,AGES,DIFF,CATS,ALL};
+window.__glimmer={glimSVG:j=>glimSVG(j),show:id=>show(id),startGame:(m,o)=>startGame(m,o),get G(){return G},get TR(){return TR},HAVE,music:s=>music(s),get S(){return S},guess:(l)=>guess(l),get SHOP(){return SHOP},get TROPHIES(){return TROPHIES},get V(){return V},checkTrophies,mtnName,shopTap,albumAdd,chooseWord,pool,save,AGES,DIFF,CATS,ALL};
 })();
 </script>
 </body>

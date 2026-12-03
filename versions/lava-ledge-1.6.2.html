@@ -342,16 +342,16 @@ body{background:#120907}
 @media (max-height:640px){.herobox{width:60px;height:75px}.scene{min-height:150px}}
 
 .scene{min-height:150px}
-.powers{flex-wrap:nowrap;gap:6px;margin:0 0 8px}
-.pw{padding:6px 8px;font-size:12.5px;gap:4px;white-space:nowrap}
-.pw .pe{font-size:15px}.pw .cost{font-size:11.5px}
+/* power-ups: four buttons share the row and shrink to fit any phone width */
+.powers{flex-wrap:nowrap;gap:clamp(3px,1.2vw,6px);margin:0 auto 8px;width:100%;max-width:440px}
+.pw{flex:1 1 0;min-width:0;justify-content:center;padding:6px clamp(2px,1vw,8px);font-size:clamp(10px,3vw,12.5px);gap:clamp(1px,.7vw,4px);white-space:nowrap}
+.pw .pe{font-size:clamp(12px,3.5vw,15px)}.pw .cost{font-size:clamp(9.5px,2.7vw,11.5px)}
 .key{height:clamp(42px,6.3vh,56px)}
 .kb{gap:6px;padding-bottom:2px}
 .floaty{white-space:nowrap}
 .word{padding:4px 0 8px}
 .panel{overflow:hidden}
 .powers{max-width:100%}
-@media (max-width:410px){.powers{gap:4px}.pw{padding:5px 5px;font-size:11.5px;gap:2px}.pw .pe{font-size:13px}.pw .cost{font-size:10.5px}}
 
 /* album + shop */
 .rope{background:var(--rope,linear-gradient(90deg,#f1e2bd,#a98d5c))}
@@ -443,6 +443,44 @@ body{background:#120907}
 .uprog{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
 .uprog[hidden]{display:none}
 .uprog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff7a1a);transition:width .15s linear}
+
+/* phone turned sideways: squeeze the game so the whole keyboard still fits on screen */
+@media (max-height:520px) and (orientation:landscape){
+ .g-wrap{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .g-head .mode{font-size:14px}.g-head .meta{font-size:11px}.g-head .iconbtn{width:32px;height:32px}
+ .stats{margin-top:0;gap:6px}.stat{font-size:11.5px;padding:1px 8px}
+ .scene{min-height:clamp(56px,21vh,90px)}
+ .herobox{width:46px;height:57px}
+ .clue{min-height:0;margin:0;padding:1px 8px;font-size:12.5px}
+ .word{padding:0 0 3px;gap:5px 12px;min-height:0}
+ .tile{width:min(calc(var(--tile)*.72),7.4vh);height:min(calc(var(--tile)*.78),8vh);font-size:min(calc(var(--tile)*.5),5.2vh)}
+ .powers{margin-bottom:3px}.pw{padding-top:2px;padding-bottom:2px}
+ .kb{gap:3px;max-width:540px}.key,body.bigkeys .key{height:clamp(24px,7.6vh,38px);font-size:15px}
+}
+
+/* lava effects setting */
+.fxset{flex-wrap:wrap}
+.fxseg{display:flex;gap:4px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:3px}
+.fxseg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink2)}
+.fxseg button[aria-checked="true"]{background:linear-gradient(180deg,#ffcf5a,#ff8a1f);color:#2a1206;box-shadow:0 2px 0 #9a4a0c}
+.fxnote{margin:2px 2px 6px;color:var(--ink2);min-height:1em}
+
+/* climber: back view and climbing moves */
+.glim .packB,.glim .hairB{display:none}
+.glim.back .face,.glim.back .packF,.glim.back .chalk,.glim.back .collar,.glim.back .scarf,.glim.back .hat circle{display:none}
+.glim.back .packB,.glim.back .hairB{display:block}
+.glim.climbing .armsD{display:none}.glim.climbing .armsU{display:block}
+.glim.climbing{animation:none}
+.glim.climbing .armUL{animation:reachL .82s ease-in-out}
+.glim.climbing .armUR{animation:reachR .82s ease-in-out}
+.glim.climbing .legL{animation:stepL .82s ease-in-out}
+.glim.climbing .legR{animation:stepR .82s ease-in-out}
+@keyframes reachL{0%{transform:translateY(14px)}18%,45%{transform:translateY(-6px)}62%{transform:translateY(8px)}80%{transform:translateY(-4px)}100%{transform:translateY(10px)}}
+@keyframes reachR{0%{transform:translateY(14px)}18%{transform:translateY(6px)}35%,62%{transform:translateY(-7px)}80%{transform:translateY(6px)}100%{transform:translateY(10px)}}
+@keyframes stepL{0%,15%{transform:none}35%{transform:translate(-2px,-11px)}55%,100%{transform:none}}
+@keyframes stepR{0%,45%{transform:none}65%{transform:translate(2px,-11px)}85%,100%{transform:none}}
+.heroin.land{animation:hland .3s ease-out}
+@keyframes hland{0%{transform:scale(1.1,.86) translateY(2px)}60%{transform:scale(.97,1.04)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -457,6 +495,8 @@ body{background:#120907}
     <linearGradient id="hJacketA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd2ff"/><stop offset=".6" stop-color="#2a8ae0"/><stop offset="1" stop-color="#14509c"/></linearGradient>
     <linearGradient id="hJacketB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a78"/><stop offset=".6" stop-color="#e2452c"/><stop offset="1" stop-color="#99200f"/></linearGradient>
     <linearGradient id="hPack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#5e3719"/></linearGradient>
+    <linearGradient id="hGlove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a060"/><stop offset="1" stop-color="#a5642c"/></linearGradient>
+    <linearGradient id="hPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#36597c"/><stop offset="1" stop-color="#22394f"/></linearGradient>
   </defs>
 </svg>
 
@@ -488,6 +528,7 @@ body{background:#120907}
         <button class="btn violet" id="dailyBtn" data-go="daily"><span class="emo">📅</span><span class="lbl">Daily Dash<span class="sub" id="dailySub">New word today</span></span><span class="badge" id="dailyBadge">NEW</span></button>
         <button class="btn violet" data-go="setup:rush"><span class="emo">⚡</span><span class="lbl">Eruption Rush<span class="sub">Beat the clock</span></span></button>
       </div>
+      <button class="btn violet" data-go="setup:endless" id="endlessBtn"><span class="emo">🏔️</span><span class="lbl">Endless Climb<span class="sub" id="endlessSub">How high can you go?</span></span></button>
       <div class="grid2">
         <button class="btn" data-go="party"><span class="emo">🎉</span><span class="lbl">Party Mode<span class="sub">You pick the word</span></span></button>
         <button class="btn" data-go="team"><span class="emo">🏁</span><span class="lbl">Team Race<span class="sub">Two teams, one screen</span></span></button>
@@ -602,6 +643,7 @@ body{background:#120907}
         <span class="pill stat turnpill" id="gTurnP" hidden aria-live="polite"></span>
         <span class="pill stat" id="gStreakP">🔥 <span id="gStreak">0</span></span>
         <span class="pill stat timer" id="gTimerP" hidden>⏱ <span id="gTimer">90</span>s</span>
+        <span class="pill stat" id="gHeightP" hidden aria-label="Height">🏔️ <span id="gHeight">0</span></span>
       </div>
       <div class="scene" id="scene">
         <div class="climbbar" aria-hidden="true"><span>🏁</span><i id="climbFill"></i></div>
@@ -678,6 +720,8 @@ body{background:#120907}
         <div class="setting"><span id="lMute">🔇 Mute everything</span><button class="switch" role="switch" id="sMute" aria-labelledby="lMute"></button></div>
         <div class="setting"><span id="lBig">🔠 Big keyboard</span><button class="switch" role="switch" id="sBig" aria-labelledby="lBig"></button></div>
         <div class="setting"><span id="lRed">🌙 Reduce motion</span><button class="switch" role="switch" id="sRed" aria-labelledby="lRed"></button></div>
+        <div class="setting fxset"><span id="lFx">🌋 Lava effects</span><div class="fxseg" id="sFx" role="radiogroup" aria-labelledby="lFx"><button role="radio" data-fx="auto">Auto</button><button role="radio" data-fx="high">High</button><button role="radio" data-fx="normal">Normal</button></div></div>
+        <p class="tiny fxnote" id="fxNote" aria-live="polite"></p>
       </div>
       <button class="btn" id="resetBtn" style="color:var(--danger)">Reset all progress</button>
       <p class="tiny" style="text-align:center">© <span class="yr"></span> Third Heaven Studios</p>
@@ -762,7 +806,7 @@ body{background:#120907}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.5.0';
+const VERSION='1.6.2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 const rand=n=>Math.floor(Math.random()*n);
@@ -914,7 +958,78 @@ MANDRILL|Monkey with a blue and red face|🐾|3
 MARMOSET|Tiny monkey|🐾|3
 PIRANHA|River fish with razor teeth|🐾|3
 ANACONDA|Giant South American snake|🐾|3
-CORMORANT|Diving bird that fishes underwater|🐾|3`],
+CORMORANT|Diving bird that fishes underwater|🐾|3
+YAK|Shaggy ox from the mountains of Asia|🐾|1
+EMU|Big Australian bird that cannot fly|🐾|1
+RAT|Long tailed rodent|🐾|1
+ELK|Big deer with huge antlers|🐾|1
+MULE|Half horse, half donkey|🐾|1
+CALF|Baby cow|🐾|1
+PONY|Small horse|🐾|1
+TOAD|Bumpy cousin of the frog|🐾|1
+CROW|Black bird that caws|🐾|1
+HAWK|Bird of prey with sharp eyes|🐾|1
+MOLE|Digs tunnels underground|🐾|1
+WORM|Wiggles in the dirt|🐾|1
+MOTH|Flies toward the porch light|🐾|1
+LADYBUG|Red beetle with black spots|🐾|1
+BEETLE|Bug with a hard shell|🐾|1
+EAGLE|Big bird on the US seal|🐾|1
+PIGLET|Baby pig|🐾|1
+DUCKLING|Baby duck|🐾|1
+FOAL|Baby horse|🐾|1
+CUB|Baby bear or lion|🐾|1
+OWLET|Baby owl|🐾|2
+HERON|Tall wading bird|🐾|2
+CRANE|Long legged bird that dances|🐾|2
+STORK|Bird said to deliver babies|🐾|2
+BISON|American buffalo|🐾|2
+COYOTE|Wild dog that howls at night|🐾|2
+HYENA|Animal that sounds like it laughs|🐾|2
+GECKO|Lizard that climbs walls|🐾|2
+BADGER|Striped digger with sharp claws|🐾|2
+WEASEL|Long, skinny hunter|🐾|2
+FERRET|Playful pet that loves tunnels|🐾|2
+OPOSSUM|Plays dead when scared|🐾|2
+WARTHOG|Wild pig with tusks|🐾|2
+BABOON|Monkey with a colorful face|🐾|2
+CARDINAL|Bright red songbird|🐾|2
+BLUEJAY|Noisy blue bird|🐾|2
+SPARROW|Small brown bird|🐾|2
+PIGEON|City bird that coos|🐾|2
+FALCON|Fastest diving bird|🐾|2
+LYNX|Wild cat with tufted ears|🐾|2
+GRIZZLY|Big brown bear|🐾|2
+CICADA|Loud summer bug|🐾|2
+TERMITE|Bug that eats wood|🐾|2
+HORNET|Big stinging wasp|🐾|2
+WASP|Stinging insect with a narrow waist|🐾|2
+CENTIPEDE|Bug with lots of legs|🐾|2
+ALLIGATOR|Big reptile in Florida swamps|🐾|2
+CHIPMUNK|Striped little rodent|🐾|1
+GOPHER|Digs holes in lawns|🐾|2
+PRAIRIE DOG|Lives in big underground towns|🐾|2
+OKAPI|Giraffe cousin with zebra legs|🐾|3
+AARDVARK|Long snout, eats ants|🐾|3
+WALLABY|Small kangaroo|🐾|3
+DINGO|Wild dog of Australia|🐾|3
+GNU|Another name for a wildebeest|🐾|3
+IBEX|Wild goat with curved horns|🐾|3
+ALPACA|Fluffy llama cousin|🐾|3
+CASSOWARY|Dangerous bird with a helmet head|🐾|3
+SECRETARY BIRD|Long legged African raptor that stomps snakes|🐾|3
+TASMANIAN DEVIL|Snarling marsupial|🐾|3
+NIGHTINGALE|Bird known for its song|🐾|3
+KINGFISHER|Bird that dives for fish|🐾|3
+MARMOT|Big ground squirrel of the mountains|🐾|3
+WOLF SPIDER|Hairy eight legged hunter that chases its prey|🐾|3
+EARWIG|Bug with pincers on its tail|🐾|3
+BLOWFISH|Puffs up when scared|🐾|3
+SNOW LEOPARD|Big cat of the mountains|🐾|3
+GIBBON|Ape that swings fast through trees|🐾|3
+SERVAL|Spotted wild cat with big ears|🐾|3
+CARACAL|Wild cat with black ear tufts|🐾|3
+PEREGRINE|Very fast falcon|🐾|3`],
 food:['Food','🍕',`PIZZA|Cheesy slices with toppings|🍕|1
 APPLE|Crunchy red or green fruit|🍎|1
 CAKE|Birthday treat with candles|🎂|1
@@ -1053,7 +1168,75 @@ VINAIGRETTE|Oil and vinegar dressing|🍕|3
 BUTTERSCOTCH|Candy flavor made from brown sugar|🍕|3
 PUMPERNICKEL|Dark rye bread|🍕|3
 CAPPUCCINO|Espresso with steamed milk foam|🍕|3
-HORSERADISH|Root that makes a spicy sauce|🍕|3`],
+HORSERADISH|Root that makes a spicy sauce|🍕|3
+PEA|Small green ball in a pod|🍕|1
+FIG|Sweet fruit, often in cookies|🍕|1
+OAT|Grain for breakfast|🍕|1
+PEAR|Fruit shaped like a bell|🍕|1
+PLUM|Purple, juicy fruit|🍕|1
+KIWI|Fuzzy brown fruit, green inside|🍕|1
+LIME|Small, sour green fruit|🍕|1
+STEAK|Thick slice of beef|🍕|1
+FRIES|Crispy potato sticks|🍕|1
+NACHOS|Chips covered in cheese|🍕|1
+SYRUP|Pour it on pancakes|🍕|1
+GRAVY|Brown sauce for mashed potatoes|🍕|1
+CRACKER|Crunchy square snack|🍕|1
+PUDDING|Soft, sweet dessert in a cup|🍕|1
+POPSICLE|Frozen treat on a stick|🍕|1
+LOLLIPOP|Candy on a stick|🍕|1
+JELLY BEAN|Small chewy candy|🍕|1
+CORN DOG|Frank in fried batter on a stick|🍕|1
+BAGEL|Bread with a hole in the middle|🍕|1
+MANGO|Sweet tropical fruit|🍕|1
+COCONUT|Hard, hairy nut with milk inside|🍕|1
+CELERY|Crunchy green stalk|🍕|1
+LETTUCE|Leafy green in a salad|🍕|1
+BEET|Deep red root vegetable|🍕|2
+KALE|Dark leafy green|🍕|2
+YAM|Sweet orange root|🍕|2
+RADISH|Small, spicy red root|🍕|2
+SQUASH|Gourd you cook in the fall|🍕|2
+CABBAGE|Big round head of leaves|🍕|2
+GARLIC|Strong smelling bulb|🍕|2
+GINGER|Spicy root used in cookies|🍕|2
+OLIVE|Small fruit for oil|🍕|2
+APRICOT|Small orange fruit|🍕|2
+PAPAYA|Orange tropical fruit with black seeds|🍕|2
+PRUNE|Dried plum|🍕|2
+RAISIN|Dried grape|🍕|2
+TOFU|Soybean curd|🍕|2
+SUSHI|Rice and fish rolled in seaweed|🍕|2
+RAMEN|Japanese noodle soup|🍕|2
+CHILI|Spicy bean and meat stew|🍕|2
+FAJITA|Sizzling strips in a tortilla|🍕|2
+GYRO|Greek meat in pita bread|🍕|2
+PITA|Pocket bread|🍕|2
+HUMMUS|Chickpea dip|🍕|2
+SALSA|Tomato dip for chips|🍕|2
+CRUMPET|English griddle cake|🍕|3
+SCONE|Crumbly British biscuit for tea|🍕|3
+CROUTON|Crunchy bread cube in salad|🍕|2
+BRISKET|Slow cooked beef|🍕|3
+JAMBALAYA|Spicy Louisiana rice dish|🍕|3
+GUMBO|Thick Louisiana stew|🍕|3
+PAELLA|Spanish rice with seafood|🍕|3
+RISOTTO|Creamy Italian rice|🍕|3
+GNOCCHI|Little potato dumplings|🍕|3
+FOCACCIA|Flat Italian bread with herbs|🍕|3
+BAKLAVA|Flaky pastry with honey and nuts|🍕|3
+CANNOLI|Italian pastry tube filled with cream|🍕|3
+STROGANOFF|Beef in a creamy sauce|🍕|3
+SHAKSHUKA|Eggs cooked in tomato sauce|🍕|3
+PIEROGI|Polish dumplings|🍕|3
+EMPANADA|Stuffed pastry turnover|🍕|3
+CHIMICHANGA|Deep fried burrito|🍕|3
+TZATZIKI|Greek yogurt and cucumber sauce|🍕|3
+POLENTA|Cornmeal porridge|🍕|3
+TAPIOCA|Pearly pudding|🍕|3
+MERINGUE|Whipped egg white topping|🍕|3
+SOUFFLE|Puffy baked egg dish|🍕|3
+TERIYAKI|Sweet Japanese soy glaze|🍕|3`],
 space:['Space','🚀',`SUN|Star at the center of our solar system|☀️|1
 MOON|Circles the Earth and lights the night|🌙|1
 STAR|Twinkles in the night sky|⭐|1
@@ -1117,8 +1300,6 @@ DUST|Tiny bits floating in space|🚀|1
 BEAM|A ray of light|🚀|1
 FLY|What a rocket does|🚀|1
 GLOW|A soft light|🚀|1
-MOONS|Jupiter has dozens of these|🚀|1
-STARS|Tiny lights in the night sky|🚀|1
 FLOAT|What astronauts do with no gravity|🚀|1
 ROVER|Robot car on Mars|🚀|1
 BLAST|What happens at liftoff|🚀|1
@@ -1162,7 +1343,50 @@ RED GIANT|A huge old cooling star|🚀|3
 WHITE DWARF|Small dense leftover of a star|🚀|3
 DARK MATTER|Unseen stuff that holds galaxies together|🚀|3
 SOLSTICE|Longest or shortest day of the year|🚀|3
-HALF MOON|When the lunar face looks like the letter D|🚀|2`],
+HALF MOON|When the lunar face looks like the letter D|🚀|2
+UFO|Unknown flying object|🚀|1
+RAY|Thin beam of light|🚀|1
+DAY|When the sun is up|🚀|1
+BOOSTER|Extra rocket that helps a launch|🚀|1
+SPACEMAN|A person who goes to space|🚀|1
+RED PLANET|Nickname for Mars|🚀|1
+DIPPER|Star pattern shaped like a ladle|🚀|1
+ORBITER|Craft that circles a planet|🚀|2
+LANDER|Craft that touches down on a planet|🚀|2
+PROBE|Robot spacecraft sent to explore|🚀|2
+ASTEROID|Space rock bigger than a meteor|🚀|1
+STARDUST|Tiny bits from stars|🚀|1
+MOONWALK|Steps on the moon|🚀|1
+SUNBEAM|Ray of sunshine|🚀|1
+SOLAR FLARE|Burst of energy from the sun|🚀|2
+LIGHT YEAR|How far a sunbeam goes in 365 days|🚀|2
+CERES|Dwarf planet in the asteroid belt|🚀|3
+TITAN|Saturn's biggest moon|🚀|3
+EUROPA|Icy moon of Jupiter|🚀|3
+PHOBOS|Moon of Mars|🚀|3
+GANYMEDE|Largest moon in the solar system|🚀|3
+ORION|Hunter constellation with a belt|🚀|2
+POLARIS|The North Star's real name|🚀|3
+SIRIUS|Brightest star in the night sky|🚀|3
+CASSIOPEIA|W shaped constellation|🚀|3
+GEMINI|The twins constellation|🚀|3
+ARTEMIS|NASA's new moon program|🚀|3
+NASA|US space agency|🚀|2
+MISSION CONTROL|Team on Earth that runs a flight|🚀|2
+REENTRY|Coming back into Earth's air|🚀|3
+HEAT SHIELD|Protects a capsule coming home|🚀|3
+ESCAPE VELOCITY|Speed needed to leave a planet|🚀|3
+WORMHOLE|Shortcut through space and time|🚀|3
+COSMIC RAYS|Fast particles from deep space|🚀|3
+NEUTRON STAR|Super dense dead sun|🚀|3
+EVENT HORIZON|Edge of a black hole|🚀|3
+BIG BANG|How the universe began, some say|🚀|3
+PARSEC|About three light years|🚀|3
+PERIHELION|Closest point to the sun in an orbit|🚀|3
+APHELION|Farthest point from the sun|🚀|3
+KUIPER BELT|Icy zone past Neptune|🚀|3
+OORT CLOUD|Shell of comets far beyond Pluto|🚀|3
+GIBBOUS|Moon more than half lit|🚀|3`],
 sports:['Sports','⚽',`BALL|Round thing you kick or throw|⚽|1
 BAT|Used to hit a baseball|⚾|1
 GOAL|Get the ball in the net to score one|🥅|1
@@ -1208,7 +1432,7 @@ SLAM DUNK|Jump up and jam the ball through the hoop|🏀|2
 GOALKEEPER|Player who guards the net|🧤|2
 SCOREBOARD|It shows who is winning|🔢|2
 SOFTBALL|Like baseball with a bigger ball|🥎|2
-SWIMMING|Racing through the water|🏊|2
+BACKSTROKE|Swimming race done face up|🏊|2
 OLYMPICS|World games held every four years|🥇|3
 TRIATHLON|Swim, bike and run in one race|🏊|3
 LACROSSE|Sport played with netted sticks|🥍|3
@@ -1238,7 +1462,7 @@ RUNNER|Person in a race|⚽|1
 PLAYER|A member of the team|⚽|1
 WINNER|The one who comes in first|⚽|1
 JERSEY|Team shirt with a number|⚽|1
-GLOVES|They protect your hands|⚽|1
+MITT|Leather glove for catching a baseball|⚽|1
 PADDLE|You use it to move a canoe|⚽|1
 RACKET|You swing it in tennis|⚽|2
 STADIUM|Huge place where fans watch|⚽|2
@@ -1279,7 +1503,49 @@ ENDURANCE|The ability to keep going|⚽|3
 BIATHLON|Skiing combined with shooting|⚽|3
 CURLING|Sliding stones on ice with brooms|⚽|3
 RUGBY|Rough game with an oval ball and no pads|⚽|3
-CRICKET|Bat and ball game with wickets|⚽|3`],
+CRICKET|Bat and ball game with wickets|⚽|3
+MATCH|A game between two sides|⚽|1
+DRIBBLE|Bounce the ball while you run|⚽|1
+SPRINT|Run as fast as you can|⚽|1
+SERVE|Start a point in tennis|⚽|1
+SPIKE|Slam the volleyball down|⚽|1
+BUNT|Tap the baseball softly|⚽|1
+INNING|A turn at bat for both teams|⚽|2
+PITCH|Throw to the batter|⚽|1
+HOOP|Basket with a net|⚽|1
+CLEATS|Shoes with spikes for grass|⚽|1
+SHIN GUARDS|Protect your legs in soccer|⚽|1
+DUGOUT|Bench area in baseball|⚽|2
+BULLPEN|Where relief pitchers warm up|⚽|2
+END ZONE|Score a touchdown here|⚽|2
+HUDDLE|Team gathers to plan a play|⚽|2
+FUMBLE|Drop the football|⚽|2
+INTERCEPTION|Catch the other team's pass|⚽|2
+REBOUND|Grab the missed shot|⚽|2
+ASSIST|Pass that leads to a score|⚽|2
+LAYUP|Easy shot close to the basket|⚽|2
+CHECKMATE|Win in chess|⚽|2
+HAT TRICK|Three goals by one player|⚽|2
+DOUBLE PLAY|Two outs on one hit|⚽|2
+GRAND SLAM|Home run with the bases full|⚽|2
+JUDO|Martial art of throws|⚽|2
+TAEKWONDO|Korean kicking martial art|⚽|3
+SUMO|Japanese wrestling of giants|⚽|2
+ROWING|Racing boats with oars|⚽|2
+WATER SKIING|Pulled on skis behind a boat|⚽|2
+HANDBALL|Throw a ball into the goal by hand|⚽|2
+DISCUS|Heavy plate you spin and throw|⚽|3
+HAMMER THROW|Spin and fling a ball on a wire|⚽|3
+STEEPLECHASE|Race with hurdles and water jumps|⚽|3
+PENTATHLON|Five event contest|⚽|3
+LUGE|Lie on your back and slide feet first|⚽|3
+CADDIE|Carries the clubs|⚽|3
+BIRDIE|One under par|⚽|3
+BOGEY|One over par|⚽|3
+FAIRWAY|Short grass between tee and green|⚽|3
+BULLSEYE|Center of the target|⚽|2
+SPORTSCASTER|Announces the game on TV|⚽|3
+MASCOT|Costumed team character|⚽|1`],
 bible:['Bible','📖',`NOAH|Built an ark before the great flood|🚢|1
 ADAM|The first man God made|🌳|1
 JONAH|Swallowed by a huge fish|🐋|1
@@ -1413,7 +1679,79 @@ GREAT COMMISSION|Go and make disciples of all nations|📖|3
 DAMASCUS ROAD|Where Saul met the risen Jesus|📖|3
 UPPER ROOM|Where the disciples waited and prayed|📖|3
 MOUNT SINAI|Where Moses received the law|📖|3
-ROAD TO EMMAUS|Two disciples walked it with the risen Jesus|📖|3`],
+ROAD TO EMMAUS|Two disciples walked it with the risen Jesus|📖|3
+JOB|Lost everything but stayed faithful|📖|1
+LOT|Abraham's nephew who left Sodom|📖|2
+SETH|Adam and Eve's third son|📖|2
+SHEM|One of Noah's sons|📖|2
+JAPHETH|Noah's youngest son|📖|3
+ESAU|Sold his birthright for stew|📖|2
+LEAH|Jacob's first wife|📖|2
+BENJAMIN|Jacob's youngest son|📖|2
+JUDAH|Tribe of King David|📖|2
+PHARAOH|King of Egypt|📖|1
+STAFF|Moses' rod turned into a snake|📖|1
+WINE|Jesus made it at a wedding|📖|1
+WISE MEN|Brought gifts to young Jesus|📖|1
+GOLD|One of the wise men's gifts|📖|1
+FRANKINCENSE|Sweet smelling gift to Jesus|📖|3
+MYRRH|Spice gift from the wise men|📖|3
+HEAVEN|God's home|📖|1
+PRAYER|Talking to God|📖|1
+BLESSING|A gift from God|📖|1
+FORGIVE|Let go of a wrong done to you|📖|1
+OBEY|Do what God says|📖|1
+PRAISE|Tell God how great He is|📖|1
+AMEN|Said at the end of a prayer|📖|1
+HALLELUJAH|Praise the Lord|📖|2
+HOSANNA|Shout as Jesus rode in|📖|2
+SAVIOR|One who rescues|📖|2
+MESSIAH|The promised King|📖|2
+EMMANUEL|God with us|📖|2
+ZION|Hill of Jerusalem|📖|2
+CANAAN|Promised Land|📖|2
+BABEL|Tower where languages got mixed|📖|2
+SODOM|City destroyed by fire|📖|2
+NINEVEH|City Jonah warned|📖|2
+BABYLON|Where Daniel was taken|📖|2
+EDEN|First garden|📖|1
+DELILAH|Cut Samson's hair|📖|2
+BOAZ|Married Ruth|📖|2
+NAOMI|Ruth's mother in law|📖|2
+ELI|Priest who raised Samuel|📖|2
+SAUL|First king of Israel|📖|2
+JONATHAN|David's best friend|📖|2
+ABSALOM|David's rebellious son|📖|3
+ELISHA|Prophet after Elijah|📖|2
+ISAIAH|Prophet who foretold the Messiah|📖|2
+JEREMIAH|The weeping prophet|📖|2
+EZEKIEL|Saw the valley of dry bones|📖|3
+HOSEA|Prophet who married Gomer|📖|3
+AMOS|Shepherd prophet|📖|3
+MICAH|Foretold Bethlehem birth|📖|3
+MALACHI|Last book of the Old Testament|📖|3
+ZEBEDEE|Father of James and John|📖|3
+STEPHEN|First Christian martyr|📖|2
+PHILIP|Explained Isaiah to an Ethiopian|📖|2
+SILAS|Sang with Paul in prison|📖|2
+LYDIA|Seller of purple cloth|📖|3
+AQUILA|Tentmaker, husband of Priscilla|📖|3
+ONESIMUS|Runaway slave in Philemon|📖|3
+PHILEMON|Short letter about Onesimus|📖|3
+EPHESIANS|Letter about the armor of God|📖|2
+ROMANS|Paul's letter to the church in Rome|📖|2
+HEBREWS|Letter with the hall of faith|📖|2
+COLOSSIANS|Paul's letter to Colossae|📖|3
+CHRONICLES|Two books of kings' records|📖|3
+HABAKKUK|Small prophet book|📖|3
+ZEPHANIAH|Prophet book before Haggai|📖|3
+OBADIAH|Shortest Old Testament book|📖|3
+GOLGOTHA|Place of the skull|📖|3
+CALVARY|Hill where Jesus died|📖|2
+SABBATH|Day of rest|📖|2
+ATONEMENT|Making things right with God|📖|3
+SALVATION|Being saved|📖|2
+REPENTANCE|Turning away from sin|📖|3`],
 nature:['Nature','🌿',`TREE|Has a trunk, branches and leaves|🌳|1
 LEAF|Turns colors and falls in autumn|🍂|1
 RAIN|Water falling from clouds|🌧️|1
@@ -1534,7 +1872,62 @@ MIGRATION|Seasonal travel of animals|🌿|3
 BIODIVERSITY|The variety of life in a place|🌿|3
 TIMBERLINE|The height above which trees do not grow|🌿|3
 UNDERGROWTH|Plants beneath the forest trees|🌿|3
-SAND DUNE|Hill shaped by desert wind|🌿|2`],
+SAND DUNE|Hill shaped by desert wind|🌿|2
+HAY|Dried grass for horses|🌿|1
+TWIG|Tiny branch|🌿|1
+STICK|Fallen piece of a tree|🌿|1
+PETAL|Colorful part of a flower|🌿|1
+STEM|Holds up a flower|🌿|1
+LILY|White flower shaped like a trumpet|🌿|1
+WEED|Plant growing where you do not want it|🌿|1
+HAIL|Balls of ice from the sky|🌿|1
+SLEET|Icy rain|🌿|2
+FROST|Thin ice on the grass in the morning|🌿|1
+ICICLE|Ice hanging from the roof|🌿|1
+RAINDROP|One drop of rain|🌿|1
+BLOSSOM|Flower on a tree|🌿|1
+CLOVER|Little leaf with three parts|🌿|1
+ORCHID|Fancy tropical flower|🌿|2
+LILAC|Purple flower that smells sweet|🌿|2
+VIOLET|Small purple flower|🌿|2
+IVY|Vine that climbs walls|🌿|2
+FERN|Feathery green plant|🌿|2
+BAMBOO|Tall grass pandas eat|🌿|2
+WILLOW|Tree with drooping branches|🌿|2
+BIRCH|Tree with white bark|🌿|2
+CEDAR|Fragrant evergreen tree|🌿|2
+SPRUCE|Christmas tree evergreen|🌿|2
+REDWOOD|Very tall tree in California|🌿|2
+PALM TREE|Tropical giant with coconuts|🌿|2
+SUNSHINE|Light from the sun|🌿|1
+MOUNTAINTOP|Highest point of a peak|🌿|2
+HILLSIDE|Slope of a hill|🌿|2
+RIVERBANK|Edge of a river|🌿|2
+WATERFOWL|Ducks and geese|🌿|3
+GORGE|Narrow valley with steep walls|🌿|2
+CREEK|Small stream|🌿|2
+BROOK|Tiny stream|🌿|2
+SUMMIT|Top of a mountain|🌿|2
+LANDSLIDE|Rocks and dirt sliding downhill|🌿|2
+FLASH FLOOD|Sudden rush of water|🌿|2
+HEAT WAVE|Days of very hot weather|🌿|2
+DUST STORM|Wind full of dirt|🌿|2
+WILDFIRE|Fire spreading in the woods|🌿|2
+COMPOST|Rotting scraps that feed the soil|🌿|3
+TOPSOIL|Rich upper layer of dirt|🌿|3
+LICHEN|Crusty growth on rocks|🌿|3
+FUNGUS|Mushrooms and molds|🌿|3
+SAPLING|Young tree|🌿|3
+CANOPY|Top layer of the rainforest|🌿|3
+FOLIAGE|All the leaves of a plant|🌿|3
+EROSION|Wearing away of rock by wind and water|🌿|3
+CRAG|Steep, rough rock|🌿|3
+ESCARPMENT|Long steep slope or cliff|🌿|3
+MOORLAND|High, open grassy land|🌿|3
+HEATHER|Purple flowering shrub|🌿|3
+THICKET|Dense group of bushes|🌿|3
+GROTTO|Small cave|🌿|3
+CHAPARRAL|Dry shrubland|🌿|3`],
 home:['Home','🏠',`BED|Where you sleep at night|🛏️|1
 CHAIR|You sit on it|🪑|1
 LAMP|Lights up a room|💡|1
@@ -1666,7 +2059,64 @@ WAINSCOTING|Wood paneling on the lower wall|🏠|3
 BACKSPLASH|Tile behind the kitchen counter|🏠|3
 COUNTERTOP|Flat kitchen work surface|🏠|3
 CREDENZA|Long low cabinet|🏠|3
-DUPLEX|One building with two homes|🏠|3`],
+DUPLEX|One building with two homes|🏠|3
+LID|Top of a pot|🏠|1
+JAR|Glass container with a lid|🏠|1
+BOX|Holds things inside|🏠|1
+GATE|Door in a fence|🏠|1
+BATH|Wash in the tub|🏠|1
+SHEET|Goes on top of the mattress|🏠|1
+QUILT|Patchwork blanket|🏠|1
+CRIB|Baby's bed|🏠|1
+POTTY|Little toilet for kids|🏠|1
+TOILET|Flush it|🏠|1
+PLUNGER|Unclogs the toilet|🏠|2
+SPONGE|Soaks up spills|🏠|1
+DUSTPAN|Catches dirt from the broom|🏠|1
+MOP|Cleans the floor with water|🏠|1
+IRON|Presses wrinkles out of clothes|🏠|1
+HANGER|Holds clothes in the closet|🏠|1
+CANDLESTICK|Holds a candle|🏠|2
+LANTERN|Light you can carry|🏠|1
+DOORMAT|Wipe your feet here|🏠|1
+DOGHOUSE|Home for a pet dog|🏠|1
+BIRDHOUSE|Little home for birds|🏠|1
+SANDPIT|Backyard sand area|🏠|2
+SPATULA|Flips pancakes|🏠|2
+LADLE|Big spoon for soup|🏠|2
+WHISK|Beats eggs|🏠|2
+GRATER|Shreds cheese|🏠|2
+COLANDER|Drains pasta|🏠|2
+ROLLING PIN|Flattens dough|🏠|2
+CUTTING BOARD|Chop food on it|🏠|2
+OVEN MITT|Keeps hands safe from hot pans|🏠|2
+TEAPOT|Pours hot tea|🏠|2
+DOORSTOP|Keeps the door open|🏠|2
+HAMPER|Basket for dirty clothes|🏠|2
+COAT RACK|Hang jackets here by the door|🏠|2
+CARPET|Soft floor covering|🏠|2
+SKYLIGHT|Window in the roof|🏠|2
+GUTTER|Catches rain from the roof|🏠|2
+SHUTTERS|Covers on the sides of windows|🏠|2
+WALLPAPER|Paper with patterns on a wall|🏠|2
+DOORFRAME|Wood around a door|🏠|2
+STEPSTOOL|Short ladder|🏠|2
+FUSE BOX|Electrical panel|🏠|3
+WATER HEATER|Tank that warms your shower|🏠|3
+SUMP PUMP|Keeps the basement dry|🏠|3
+HUMIDIFIER|Adds moisture to the air|🏠|3
+DRYWALL|Panels for inside walls|🏠|3
+CRAWLSPACE|Low space under the house|🏠|3
+LATTICE|Crisscross wood panel|🏠|3
+ARMOIRE|Tall cabinet for clothes|🏠|3
+SIDEBOARD|Long cabinet in a dining room|🏠|3
+SCONCE|Light fixed to a wall|🏠|3
+TRELLIS|Frame for climbing plants|🏠|3
+DUMBWAITER|Tiny elevator for food|🏠|3
+PARQUET|Wood floor in a pattern|🏠|3
+LOVESEAT|Small sofa for two|🏠|3
+CHAISE|Long reclining chair|🏠|3
+CASSEROLE DISH|Deep pan for baked suppers|🏠|3`],
 science:['Science','🔬',`MAGNET|Sticks to metal like magic|🧲|1
 ROBOT|Machine that can be programmed|🤖|1
 BUBBLE|Round, floating soapy ball|🫧|1
@@ -1778,7 +2228,59 @@ BAROMETER|It measures air pressure|🔬|3
 CENTRIFUGE|Machine that spins samples fast|🔬|3
 COMBUSTION|The process of burning|🔬|3
 ELECTROMAGNET|Magnet that runs on current|🔬|3
-RESPIRATION|How living things use oxygen|🔬|3`],
+RESPIRATION|How living things use oxygen|🔬|3
+LAB|Room for experiments|🔬|1
+DATA|Facts you collect|🔬|1
+MIX|Stir things together|🔬|1
+GOGGLES|Protect your eyes in the lab|🔬|1
+FREEZE|Turn into ice|🔬|1
+BOIL|Heat until bubbles form|🔬|1
+PUSH|Force that moves away|🔬|1
+PULL|Force that moves toward|🔬|1
+PRISM|Glass that splits light into colors|🔬|2
+MAGNIFIER|Makes things look bigger|🔬|1
+SCALE|Measures weight|🔬|1
+BEAKER|Glass cup for liquids|🔬|1
+FLASK|Glass bottle in a lab|🔬|2
+PIPETTE|Drops tiny amounts of liquid|🔬|3
+BUNSEN BURNER|Lab flame|🔬|3
+SPECIMEN|Sample to study|🔬|2
+OBSERVE|Watch closely|🔬|2
+MEASURE|Find how big or heavy|🔬|2
+PREDICT|Guess what will happen|🔬|2
+CONCLUSION|What you learned at the end|🔬|2
+VARIABLE|Thing you change in a test|🔬|2
+FUNGI|Molds and mushrooms|🔬|2
+VIRUS|Tiny germ that makes you sick|🔬|2
+DNA|Code of life|🔬|2
+GENE|Passes traits from parents|🔬|2
+EVOLUTION|Change over many generations|🔬|3
+ADAPTATION|Trait that helps survival|🔬|3
+PREDATOR|Animal that hunts|🔬|2
+PREY|Animal that is hunted|🔬|2
+HERBIVORE|Eats only plants|🔬|2
+CARNIVORE|Eats meat|🔬|2
+OMNIVORE|Eats plants and meat|🔬|2
+DECOMPOSER|Breaks down dead things|🔬|3
+INSULATOR|Blocks heat or electricity|🔬|3
+VOLTAGE|Electrical push|🔬|3
+SOLUBLE|Dissolves in water|🔬|3
+ACID|Sour, like lemon juice|🔬|2
+BASE|Opposite of an acid|🔬|2
+COMPOUND|Two or more elements joined|🔬|3
+MIXTURE|Things mixed but not joined|🔬|2
+ALLOY|Metal mix like bronze|🔬|3
+FULCRUM|Pivot point of a lever|🔬|3
+LEVER|Bar that lifts things|🔬|2
+PULLEY|Wheel and rope for lifting|🔬|2
+NEWTON|Unit of force|🔬|3
+JOULE|Unit of energy|🔬|3
+KINETIC|Energy of motion|🔬|3
+POTENTIAL|Stored energy|🔬|3
+OXIDATION|Rusting|🔬|3
+CYTOPLASM|Jelly inside a cell|🔬|3
+RIBOSOME|Makes proteins in a cell|🔬|3
+PHOTON|Particle of light|🔬|3`],
 music:['Music','🎵',`DRUM|Bang it to keep the beat|🥁|1
 PIANO|Black and white keys|🎹|1
 SONG|Music with words you can sing|🎤|1
@@ -1902,7 +2404,54 @@ ACAPPELLA|Singing with no instruments|🎵|3
 IMPROVISE|Make it up as you go|🎵|3
 SYNCOPATION|Accenting the off beats|🎵|3
 TREBLE CLEF|Symbol for the higher notes|🎵|3
-TIME SIGNATURE|It tells how many beats per measure|🎵|3`],
+TIME SIGNATURE|It tells how many beats per measure|🎵|3
+TAP|Dance style with metal on your shoes|🎵|1
+REST|A pause in music|🎵|1
+SHAKER|Rattle filled with beads|🎵|1
+BEATBOX|Drum sounds with your mouth|🎵|2
+KARAOKE|Sing along with words on a screen|🎵|1
+HIP HOP|Rap and beats style|🎵|2
+BLUES|Sad, soulful music|🎵|2
+POLKA|Bouncy dance music|🎵|2
+WALTZ|Dance in three beats|🎵|2
+TANGO|Dramatic dance from Argentina|🎵|2
+OPERA|Story told in song|🎵|2
+MUSICAL|Show with songs and dancing|🎵|2
+JINGLE|Short catchy tune in an ad|🎵|2
+TUNING FORK|Rings one exact note|🎵|3
+CAPO|Clip on a guitar neck|🎵|3
+PICK|Plucks guitar strings|🎵|1
+AMPLIFIER|Makes a guitar loud|🎵|2
+STEREO|Two speaker sound|🎵|2
+VINYL|Old record|🎵|2
+RECORD PLAYER|Spins vinyl|🎵|2
+TURNTABLE|Spins records for a DJ|🎵|2
+SONGWRITER|Writes the words and music|🎵|2
+ROCK STAR|Famous guitar hero|🎵|2
+AUDITION|Tryout for a part|🎵|2
+REHEARSAL|Practice before the show|🎵|2
+ENSEMBLE|Group of musicians|🎵|3
+CHORD|Notes played together|🎵|2
+MAJOR KEY|Happy sounding key|🎵|3
+MINOR KEY|Sad sounding key|🎵|3
+FORTISSIMO|Very loud|🎵|3
+PIANISSIMO|Very soft|🎵|3
+ALLEGRO|Fast and lively|🎵|3
+ANDANTE|Walking speed|🎵|3
+ADAGIO|Slow|🎵|3
+LEGATO|Smooth and connected|🎵|3
+DIMINUENDO|Getting softer|🎵|3
+FERMATA|Hold the note|🎵|3
+TREMOLO|Fast repeated note|🎵|3
+GLISSANDO|Slide up or down notes|🎵|3
+OBBLIGATO|Required instrument part|🎵|3
+CODA|Ending section|🎵|3
+INTERLUDE|Music between parts|🎵|3
+REFRAIN|Repeated line in a song|🎵|2
+HARMONIZE|Sing in harmony|🎵|3
+DIDGERIDOO|Australian wooden horn|🎵|3
+SITAR|Indian string instrument|🎵|3
+CASTANETS|Clicking shells in your hand|🎵|3`],
 jobs:['Jobs','👷',`CHEF|Cooks in a restaurant|👩‍🍳|1
 DOCTOR|Helps you get well|🩺|1
 TEACHER|Helps students learn|🍎|1
@@ -2019,7 +2568,64 @@ RADIOLOGIST|Reads X-rays and scans|👷|3
 STENOGRAPHER|Types every word said in court|👷|3
 SURVEYOR|Measures land|👷|3
 UNDERWRITER|Evaluates risk for insurance|👷|3
-VENTRILOQUIST|Makes a puppet seem to talk|👷|3`],
+VENTRILOQUIST|Makes a puppet seem to talk|👷|3
+SPY|Gathers secrets|👷|1
+QUEEN|Rules with a crown|👷|1
+FISHER|Catches fish for a living|👷|1
+SHOPKEEPER|Runs a small store|👷|1
+GROCER|Sells food|👷|1
+MAIL CARRIER|Brings letters to your house|👷|1
+POLICE OFFICER|Keeps people safe|👷|1
+FIRE CHIEF|Leads the crew at the station with the red trucks|👷|1
+CROSSING GUARD|Helps kids cross the street|👷|1
+COWBOY|Ranch hand on horseback|👷|1
+CAPTAIN|Leads a ship|👷|1
+NINJA|Sneaky warrior|👷|1
+KNIGHT|Warrior in armor|👷|1
+COWGIRL|Ranch rider|👷|1
+HOST|Welcomes guests|👷|1
+CHAUFFEUR|Drives a fancy car for someone|👷|2
+COURIER|Delivers packages fast|👷|2
+USHER|Shows you to your seat|👷|2
+BELLHOP|Carries bags at a hotel|👷|2
+VALET|Parks your car|👷|2
+CONCIERGE|Hotel helper|👷|3
+COMEDIAN|Tells jokes on stage|👷|2
+NEWSCASTER|Reads the news on TV|👷|2
+PRODUCER|Makes movies happen|👷|2
+DIRECTOR|Runs the movie set|👷|2
+STUNTMAN|Does dangerous movie tricks|👷|2
+TRAINER|Helps you get fit|👷|2
+NUTRITIONIST|Plans healthy eating|👷|3
+HAIRDRESSER|Cuts and styles hair|👷|2
+MANICURIST|Paints nails|👷|3
+JEWELER|Makes rings and necklaces|👷|2
+POTTER|Makes bowls from clay|👷|2
+BLACKSMITH|Shapes hot iron|👷|2
+COBBLER|Fixes shoes|👷|2
+GLAZIER|Puts in glass windows|👷|3
+MASON|Builds with stone|👷|2
+PAVER|Lays down roads|👷|3
+LUMBERJACK|Chops down trees|👷|2
+FORESTER|Cares for forests|👷|3
+BEEKEEPER|Keeps bees for honey|👷|2
+FARMHAND|Helps on a farm|👷|2
+ACTUARY|Calculates risk for insurance|👷|3
+AUDITOR|Checks the books|👷|3
+NOTARY|Witnesses signatures|👷|3
+REALTOR|Sells houses|👷|2
+APPRAISER|Says what something is worth|👷|3
+CONTRACTOR|Runs building jobs|👷|2
+DIETITIAN|Food and health expert|👷|3
+ORTHODONTIST|Straightens teeth|👷|3
+ZOOLOGIST|Studies animals|👷|3
+BOTANIST|Studies plants|👷|3
+HISTORIAN|Studies the past|👷|3
+LINGUIST|Studies languages|👷|3
+PHYSICIST|Studies matter and energy|👷|3
+CHEMIST|Mixes things in a lab|👷|2
+SEAMSTRESS|Sews clothes|👷|3
+SOMMELIER|Wine expert at a restaurant|👷|3`],
 places:['Places','🌎',`ZOO|Where you see wild animals|🌎|1
 FARM|Where crops and cows are raised|🌎|1
 PARK|Place with swings and slides|🌎|1
@@ -2079,7 +2685,67 @@ CONSERVATORY|Glass house for plants|🌎|3
 METROPOLIS|A very large city|🌎|3
 SUBURB|Neighborhood outside a city|🌎|3
 MONASTERY|Where monks live|🌎|3
-OBSERVATION DECK|High floor made for the view|🌎|3`],
+OBSERVATION DECK|High floor made for the view|🌎|3
+GYM|Place to exercise and play ball|🌎|1
+PIER|Wooden walkway out over the water|🌎|1
+YARD|Grassy space around a house|🌎|1
+HOUSE|Building where a family lives|🌎|1
+DINER|Small restaurant with booths|🌎|1
+CAFE|Spot for coffee and a snack|🌎|1
+FORT|Strong building made for defense|🌎|1
+DAM|Wall that holds back a river|🌎|1
+MINE|Tunnel dug for gold or coal|🌎|1
+TOWER|Tall, narrow building|🌎|1
+PALACE|Royal home of a king|🌎|1
+GARDEN CENTER|Store that sells plants and seeds|🌎|2
+FARMHOUSE|Home on a farm|🌎|1
+CABIN|Little wooden house in the woods|🌎|1
+STREET|Road with houses along it|🌎|1
+ARCADE|Room full of video games|🌎|1
+BOWLING ALLEY|Lanes, pins and rental shoes|🌎|2
+SKATE PARK|Ramps and rails for boards and bikes|🌎|2
+CAMPGROUND|Spot to pitch your tent|🌎|2
+NEIGHBORHOOD|Streets of homes near each other|🌎|2
+COUNTRYSIDE|Farms and fields outside the city|🌎|2
+DOWNTOWN|Busy center of a city|🌎|2
+PHARMACY|Store that fills prescriptions|🌎|2
+RESTAURANT|You order a meal there|🌎|2
+FACTORY|Where things are made by machines|🌎|2
+WAREHOUSE|Huge building full of stored goods|🌎|2
+PRISON|Locked place for people who broke the law|🌎|2
+CEMETERY|Place where people are buried|🌎|2
+CITY HALL|Where the mayor works|🌎|2
+COURTHOUSE|Where a judge hears cases|🌎|2
+STATE PARK|Protected land for hiking and camping|🌎|2
+TRAIN DEPOT|Where you wait to board the railway|🌎|2
+NATIONAL PARK|Like Yellowstone or Yosemite|🌎|2
+GREENHOUSE|Glass building where plants grow|🌎|2
+VINEYARD|Farm of grapevines|🌎|3
+ORCHARD|Farm full of fruit trees|🌎|3
+QUARRY|Big pit where stone is dug out|🌎|3
+COLOSSEUM|Ancient Roman arena|🌎|3
+PYRAMID|Giant stone tomb in Egypt|🌎|3
+PAVILION|Open shelter in a park|🌎|3
+PLAZA|Open public square in a town|🌎|3
+PROMENADE|Paved walkway along the shore|🌎|3
+CAPITOL|Building where lawmakers meet|🌎|3
+STOREFRONT|The front of a shop on the street|🌎|3
+SANCTUARY|Safe place, or the main room of a church|🌎|3
+HACIENDA|Large ranch house in Mexico|🌎|3
+TOKYO|Capital of Japan|🌎|3
+LONDON|Capital of England|🌎|2
+PARIS|City with the Eiffel Tower|🌎|2
+ROME|City with the Colosseum|🌎|2
+CHINA|Country with the Great Wall|🌎|2
+JAPAN|Island country in Asia|🌎|2
+BRAZIL|Biggest country in South America|🌎|2
+GREENLAND|Huge icy island near Canada|🌎|3
+ICELAND|Island country of volcanoes and ice|🌎|3
+NEW ZEALAND|Island nation near Australia|🌎|3
+MADAGASCAR|Big island off Africa with lemurs|🌎|3
+SCANDINAVIA|Norway, Sweden and Denmark together|🌎|3
+GRAND CANYON|Famous gorge in Arizona|🌎|2
+NIAGARA FALLS|Famous cascade between the US and Canada|🌎|3`],
 vehicles:['Things That Go','🚗',`CAR|Four wheels and a steering wheel|🚗|1
 BUS|It takes kids to school|🚗|1
 VAN|Boxy family ride|🚗|1
@@ -2136,7 +2802,52 @@ CARBURETOR|It mixes air and fuel in old engines|🚗|3
 MONORAIL|Train on a single track|🚗|3
 RICKSHAW|Small cart pulled by a person|🚗|3
 TOBOGGAN|Long flat sled|🚗|3
-DIRIGIBLE|Steerable airship|🚗|3`],
+DIRIGIBLE|Steerable airship|🚗|3
+RAFT|Flat boat made of logs tied together|🚗|1
+TRICYCLE|Bike with three wheels|🚗|1
+TANDEM|Bicycle built for two riders|🚗|3
+POLICE CAR|Has flashing lights and a siren|🚗|1
+RACE CAR|Zooms around a track|🚗|1
+TOW TRUCK|Pulls broken cars away|🚗|1
+CEMENT MIXER|Truck with a big spinning drum|🚗|2
+GOLF CART|Little car on the links|🚗|1
+AIRPLANE|Flies with wings and engines|🚗|1
+BICYCLE|Two wheels and pedals|🚗|1
+PICKUP|Truck with an open back|🚗|1
+STROLLER|Pushes a baby around|🚗|1
+DINGHY|Tiny rowboat|🚗|2
+ROWBOAT|You pull the oars to move it|🚗|1
+YACHT|Fancy boat for rich sailors|🚗|2
+BARGE|Flat boat that carries cargo on rivers|🚗|2
+CRUISE SHIP|Floating hotel on the sea|🚗|2
+SEMI TRUCK|Big rig with eighteen wheels|🚗|2
+STATION WAGON|Long family car|🚗|2
+SPORTS CAR|Low, fast two seater|🚗|2
+MOPED|Small, slow motor scooter|🚗|2
+CABLE CAR|Hangs from a wire up a mountain|🚗|2
+CHAIRLIFT|Carries skiers up the hill|🚗|2
+SNOWPLOW|Clears the roads after a storm|🚗|2
+FORKLIFT|Lifts heavy pallets in a warehouse|🚗|2
+TANK|Armored army vehicle with a big gun|🚗|2
+FIRE ENGINE|Pumper truck at a blaze|🚗|2
+WINDSHIELD|Big front window of a car|🚗|2
+HEADLIGHTS|Light up the road at night|🚗|2
+BRAKES|They make the car stop|🚗|1
+GLIDER|Plane that flies with no engine|🚗|3
+CHARIOT|Horse drawn cart from ancient battles|🚗|3
+STAGECOACH|Horse drawn coach of the Old West|🚗|3
+BOBSLED|Icy race down a twisting chute|🚗|3
+ICEBREAKER|Ship that smashes through frozen seas|🚗|3
+AIRSHIP|Floats in the sky full of gas|🚗|3
+BIPLANE|Old plane with two sets of wings|🚗|3
+SEAPLANE|Plane that lands on water|🚗|3
+JUMBO JET|Huge passenger plane|🚗|3
+HYDROFOIL|Boat that lifts out of the water on wings|🚗|3
+SIDECAR|Little seat attached to a motorcycle|🚗|3
+TRANSIT|Buses and trains for the public|🚗|3
+SPEEDOMETER|Shows how fast you are going|🚗|3
+HATCHBACK|Car with a door that opens at the back|🚗|3
+ARMORED TRUCK|Carries money for banks|🚗|3`],
 clothes:['Clothes','👕',`HAT|It sits on your head|👕|1
 CAP|Hat with a bill|👕|1
 TIE|Worn around the neck with a suit|👕|1
@@ -2196,7 +2907,55 @@ CUFFLINKS|Fasteners for dress sleeves|👕|3
 PINSTRIPE|Thin lines on a suit|👕|3
 WINDBREAKER|Thin jacket for breezy days|👕|3
 EMBROIDERY|Decorative stitching|👕|3
-HOUNDSTOOTH|Jagged checkered pattern|👕|3`],
+HOUNDSTOOTH|Jagged checkered pattern|👕|3
+BIB|Keeps a baby's shirt clean|👕|1
+WIG|Fake hair you wear|👕|1
+CAPE|Superheroes wear one|👕|1
+APRON|Keeps your clothes clean while cooking|👕|1
+TIARA|Sparkly little crown|👕|1
+COLLAR|Folded part around the neck of a shirt|👕|1
+SLEEVE|The part that covers your arm|👕|1
+HOOD|Pull it up over your head|👕|1
+LACE|Fancy see through trim|👕|2
+TUTU|Puffy ballet skirt|👕|1
+LEOTARD|Stretchy suit for gymnastics|👕|2
+BEANIE|Snug knit hat|👕|1
+VISOR|Hat with a brim but no top|👕|2
+EARMUFFS|They keep your ears warm|👕|1
+TIGHTS|Stretchy leg covering|👕|2
+LEGGINGS|Stretchy pants|👕|2
+BLOUSE|Dressy top|👕|2
+BATHROBE|Fluffy wrap after a bath|👕|2
+NIGHTGOWN|Long dress for sleeping|👕|2
+SWEATPANTS|Comfy pants for lounging|👕|2
+SWEATSHIRT|Cozy top made of thick cotton|👕|2
+TANK TOP|Shirt with no sleeves|👕|2
+POLO SHIRT|Collared top with a few buttons|👕|2
+TRENCH COAT|Long belted rain jacket|👕|2
+PARKA|Puffy winter coat with a hood|👕|2
+SOMBRERO|Wide brimmed Mexican hat|👕|2
+FEDORA|Felt hat with a pinched top|👕|3
+BERET|Flat, round French hat|👕|3
+BANDANA|Square scarf tied on the head or neck|👕|2
+HIGH HEELS|Shoes that make you taller|👕|2
+LOAFERS|Slip on shoes|👕|2
+CLOGS|Wooden shoes|👕|2
+STILETTOS|Shoes with very thin high heels|👕|3
+CUMMERBUND|Wide sash worn with a tuxedo|👕|3
+BALACLAVA|Knit mask that covers the head and neck|👕|3
+WAISTCOAT|Fancy vest worn under a suit jacket|👕|3
+SARONG|Cloth wrapped around the waist|👕|3
+SARI|Long draped garment from India|👕|3
+DUNGAREES|Old word for overalls|👕|3
+CAMISOLE|Thin strapped undershirt|👕|3
+LEDERHOSEN|Leather shorts from Germany|👕|3
+SEERSUCKER|Puckered striped cotton fabric|👕|3
+FLANNEL|Soft, warm plaid fabric|👕|2
+DENIM|Fabric used for jeans|👕|2
+SILK|Smooth fabric made by worms|👕|2
+WOOL|Comes from sheep|👕|1
+COTTON|Soft fabric from a plant|👕|1
+VELVET|Soft, fuzzy, rich fabric|👕|3`],
 school:['School','🎒',`PEN|It writes in ink|🎒|1
 MAP|It shows where places are|🎒|1
 BOOK|You read it|🎒|1
@@ -2257,7 +3016,54 @@ SCHOLARSHIP|Money awarded for college|🎒|3
 VALEDICTORIAN|Top student in the class|🎒|3
 KINDERGARTEN|The year before first grade|🎒|3
 EXTRACURRICULAR|Activities outside of class|🎒|3
-SHOW AND TELL|Bring something to class and talk about it|🎒|2`],
+SHOW AND TELL|Bring something to class and talk about it|🎒|2
+TAPE|Sticky roll to hold paper|🎒|1
+QUIZ|Short test|🎒|1
+NAP|Short rest in preschool|🎒|1
+ART|Painting and drawing class|🎒|1
+LUNCHBOX|Carries your midday meal|🎒|1
+GLUE STICK|Twist up and rub on paper|🎒|1
+PAINTBRUSH|Dip it and paint a picture|🎒|1
+STAPLER|Clips papers together|🎒|1
+SHARPENER|Gives a pencil a new point|🎒|1
+BINDER|Holder with rings for papers|🎒|2
+WHITEBOARD|Shiny board you write on with markers|🎒|2
+CHALKBOARD|Dark board you write on with chalk|🎒|2
+CALCULATOR|Machine that does math|🎒|2
+GLOBE|Round map of the world|🎒|2
+BUS STOP|Wait here for the ride to school|🎒|1
+SCHOOL BOARD|Group that runs the district's classes|🎒|3
+DETENTION|Staying after school as a punishment|🎒|2
+ABSENT|Not at school today|🎒|2
+TARDY|Late to class|🎒|2
+PRESCHOOL|School before kindergarten|🎒|2
+HIGH SCHOOL|Ninth through twelfth grade|🎒|2
+COLLEGE|School after high school|🎒|2
+UNIVERSITY|Big school with many colleges|🎒|3
+DORMITORY|Where college students live|🎒|3
+DIPLOMA|Paper you get at graduation|🎒|2
+ESSAY|Short piece of writing on a topic|🎒|2
+BOOK REPORT|Writing about a story you read|🎒|2
+SCIENCE FAIR|Show off your experiment|🎒|2
+ROLL CALL|Teacher reads every name|🎒|2
+PEN PAL|Friend you write letters to|🎒|2
+HONOR ROLL|List of students with top grades|🎒|3
+ATTENDANCE|Who is here and who is absent|🎒|3
+TRANSCRIPT|Official list of your grades|🎒|3
+SUBSTITUTE|Fill in teacher for the day|🎒|3
+FRACTIONS|Math with halves and quarters|🎒|3
+DIVISION|Math that splits numbers into groups|🎒|3
+SUBTRACTION|Taking away|🎒|2
+ADDITION|Putting numbers together|🎒|2
+PARAGRAPH|Group of sentences about one idea|🎒|3
+SENTENCE|Words that make a full thought|🎒|2
+CURSIVE|Joined up handwriting|🎒|3
+GRAMMAR|Rules of how we write and speak|🎒|3
+THESIS|Main point of an essay|🎒|3
+MIDTERM|Big test halfway through the term|🎒|3
+FRESHMAN|First year student|🎒|3
+SOPHOMORE|Second year student|🎒|3
+TUITION|Money paid to go to school|🎒|3`],
 ocean:['Ocean','🌊',`SEA|Big salty water|🌊|1
 EEL|Long slippery fish|🌊|1
 FIN|A fish steers with it|🌊|1
@@ -2274,7 +3080,7 @@ OYSTER|Shellfish that makes a gem|🌊|1
 ANCHOR|It holds a ship in place|🌊|1
 PIRATE|Sea robber with a treasure map|🌊|1
 DIVER|Swimmer with a tank and mask|🌊|1
-SURF|Waves breaking on the shore|🌊|1
+BREAKERS|Big waves crashing on the shore|🌊|2
 SAIL|Cloth that catches the wind|🌊|1
 DOCK|Where boats tie up|🌊|1
 MERMAID|Make-believe woman with a fish tail|🌊|2
@@ -2316,9 +3122,53 @@ RIPTIDE|Strong pull away from shore|🌊|3
 SEAFARER|One who travels by ship|🌊|3
 STARBOARD|The right side of a ship|🌊|3
 LEVIATHAN|Sea monster named in the book of Job|🌊|3
-SEA URCHIN|Spiny ball on the ocean floor|🌊|2`],
+SEA URCHIN|Spiny ball on the ocean floor|🌊|2
+BAY|Part of the sea with land curving around it|🌊|1
+SPLASH|What water does when you jump in|🌊|1
+BEACH BALL|Big bouncy toy for the shore|🌊|1
+LIFE JACKET|Keeps you floating safely|🌊|1
+SEASHORE|Where land meets the sea|🌊|1
+FISHING POLE|Rod for catching fish|🌊|1
+SUNSCREEN|Keeps you from burning at the beach|🌊|1
+DEEP SEA|Very far down in the ocean|🌊|1
+SEA STAR|Five armed animal in a tide pool|🌊|1
+GOLDFISH|Little orange pet fish|🌊|1
+TUNA|Big fish often in a can|🌊|1
+COD|White fish used for fish sticks|🌊|1
+KELP|Giant seaweed|🌊|2
+SNAPPER|Red fish with a strong bite|🌊|2
+MARLIN|Big fish with a spear nose|🌊|2
+FLOUNDER|Flat fish with both eyes on one side|🌊|2
+GROUPER|Big chunky reef fish|🌊|2
+SARDINE|Tiny fish packed in tins|🌊|2
+SALMON|Fish that swims upstream to lay eggs|🌊|2
+MACKEREL|Striped fast swimming fish|🌊|2
+SCALLOP|Fan shaped shellfish|🌊|2
+MUSSEL|Dark blue shellfish|🌊|2
+CONCH|Spiral shell you can blow like a horn|🌊|2
+SEA SPONGE|Animal full of holes|🌊|2
+SAND DOLLAR|Flat, round, white sea creature|🌊|2
+SEAFLOOR|Bottom of the ocean|🌊|2
+LOW TIDE|When the water pulls far back|🌊|2
+WHIRLPOOL|Spinning water that pulls things down|🌊|2
+HARPOON|Spear for hunting whales|🌊|3
+SONAR|Uses sound to find things underwater|🌊|3
+KRILL|Tiny shrimp whales gulp by the ton|🌊|3
+ATOLL|Ring shaped coral island|🌊|3
+SALINITY|How salty the water is|🌊|3
+TRENCH|Deep crack in the ocean floor|🌊|3
+ABYSS|Deepest, darkest part of the sea|🌊|3
+BELUGA|White whale|🌊|3
+HUMPBACK|Whale that sings and leaps|🌊|3
+MORAY|Eel with a wide open mouth|🌊|3
+WRASSE|Bright reef fish that cleans others|🌊|3
+ISOPOD|Bug like creature of the deep sea|🌊|3
+CORAL BLEACHING|When reefs turn white from stress|🌊|3
+SEA CUCUMBER|Soft, squishy sea floor animal|🌊|3
+SPERM WHALE|Giant with a huge square head, like Moby Dick|🌊|3
+BLOWHOLE|Hole on a whale's head for breathing|🌊|3
+BUOY|Floating marker in the water|🌊|3`],
 holidays:['Holidays','🎉',`GIFT|It comes wrapped with a bow|🎉|1
-EGGS|You hunt for them at Easter|🎉|1
 FLAG|You wave it on the Fourth of July|🎉|1
 BOW|It goes on top of a present|🎉|1
 CARD|You send it to say you care|🎉|1
@@ -2364,11 +3214,60 @@ CORNUCOPIA|Horn of plenty|🎉|3
 RESOLUTION|A promise you make in January|🎉|3
 ADVENT|The weeks leading up to Christmas|🎉|3
 EPIPHANY|Day that remembers the visit of the wise men|🎉|3
-PENTECOST SUNDAY|We remember the Spirit being poured out|🎉|3
 CANDLELIGHT SERVICE|Church gathering lit by small flames|🎉|3
 PALM SUNDAY|Holy Week begins with it|🎉|2
 MOTHERS DAY|A holiday to honor mom|🎉|2
-FATHERS DAY|A holiday to honor dad|🎉|2`],
+FATHERS DAY|A holiday to honor dad|🎉|2
+HUG|Squeeze for someone you love|🎉|1
+TREAT|Candy you get when you knock on doors|🎉|1
+EGG HUNT|Search for hidden Easter eggs|🎉|1
+PRESENTS|Wrapped gifts under the tree|🎉|1
+SNOWBALL|Packed snow you throw|🎉|1
+HOLIDAY|Special day off|🎉|1
+SPRING BREAK|Week off school in March or April|🎉|2
+NOEL|Another word for Christmas|🎉|2
+YULE LOG|Log burned at Christmas, or a cake shaped like one|🎉|2
+WRAPPING PAPER|Covers a gift|🎉|2
+GIFT CARD|Present you can spend at a store|🎉|2
+SHAMROCK|Lucky leaf on Saint Patrick's Day|🎉|2
+LEPRECHAUN|Little Irish fellow with a pot of gold|🎉|2
+PINATA|Hit it to get the candy out|🎉|2
+JACK O LANTERN|Pumpkin with a carved face|🎉|2
+HAUNTED HOUSE|Spooky place to walk through|🎉|2
+SCARECROW|Stands in a field in the fall|🎉|2
+HAYRIDE|Fall wagon ride on straw bales|🎉|2
+PICNIC|Meal on a blanket outside|🎉|1
+BARBECUE|Grilling outside on the Fourth|🎉|2
+ASH WEDNESDAY|First day of Lent|🎉|3
+LENT|Forty days before Easter|🎉|3
+MAUNDY THURSDAY|Remembers the Last Supper|🎉|3
+HANUKKAH|Eight nights of lights|🎉|3
+PRESIDENTS DAY|Honors Washington and Lincoln|🎉|3
+GROUNDHOG DAY|Will he see his shadow|🎉|3
+EARTH DAY|April day to care for the planet|🎉|2
+FLAG DAY|June 14 holiday for the stars and stripes|🎉|3
+EGGNOG|Creamy holiday drink|🎉|2
+YULETIDE|Old word for the Christmas season|🎉|3
+FESTIVAL|Big celebration|🎉|2
+JUBILEE|Special anniversary celebration|🎉|3
+HOMECOMING|Fall dance and football game|🎉|3
+MARDI GRAS|Day of parades before Lent|🎉|3
+CHRISTMAS EVE|Night before December 25|🎉|2
+NEW YEARS EVE|Countdown night|🎉|2
+SUNRISE SERVICE|Easter morning worship outdoors|🎉|3
+FAMILY REUNION|Big gathering of relatives|🎉|3
+BOXING DAY|Day after Christmas in Britain|🎉|3
+SPARKLER|Sizzling stick of light on the Fourth|🎉|1
+WISH|Make one before you blow out the candles|🎉|1
+PARTY HAT|Pointy hat with an elastic string|🎉|1
+PILGRIM|Sailed to America on the Mayflower|🎉|1
+STREAMERS|Long paper ribbons for decorating|🎉|1
+BONFIRE|Big outdoor fire|🎉|1
+GOODY BAG|Little sack of treats to take home|🎉|1
+TRICK OR TREAT|What kids say on October 31|🎉|1
+PARTY FAVOR|Small gift for each guest|🎉|2
+SANTA HAT|Red cap with white fluff|🎉|1
+HOLLY|Prickly green leaves with red berries|🎉|1`],
 tech:['Technology','💻',`APP|Program on your phone|💻|1
 WEB|Short name for the internet|💻|1
 CODE|Instructions for a computer|💻|1
@@ -2420,7 +3319,51 @@ OPERATING SYSTEM|The software that runs the machine|💻|3
 VIRTUAL REALITY|A headset puts you in another world|💻|3
 ARTIFICIAL INTELLIGENCE|Machines that learn and reason|💻|3
 CLOUD STORAGE|Saving files on remote servers|💻|3
-AUTHENTICATION|Proving you are who you say you are|💻|3`],
+AUTHENTICATION|Proving you are who you say you are|💻|3
+CABLE|Wire that connects devices|💻|1
+PLUG|Push it into the wall outlet|💻|1
+SCAN|Copy a picture into a computer|💻|1
+ICON|Little picture you tap to open an app|💻|1
+MOUSE PAD|Mat under your computer pointer|💻|1
+KEYPAD|Buttons with numbers on them|💻|1
+DRONE|Small flying robot with propellers|💻|1
+TIMER|Beeps when time is up|💻|1
+REMOTE|Changes the TV channel|💻|1
+VIDEO GAME|Play it on a console|💻|1
+SELFIE|Photo you take of yourself|💻|1
+EMOJI|Little picture in a text|💻|1
+UPDATE|New version of an app|💻|1
+GADGET|Handy little device|💻|2
+CURSOR|Blinking mark where you type|💻|2
+PODCAST|Show you listen to online|💻|2
+MICROCHIP|Tiny chip of circuits|💻|2
+SMARTPHONE|Phone that runs apps|💻|2
+SCANNER|Machine that copies paper into a computer|💻|2
+WEBCAM|Camera on top of a computer|💻|2
+MONITOR|Computer screen on a desk|💻|2
+KEYBOARD SHORTCUT|Quick key combo like copy and paste|💻|3
+SPAM|Junk messages|💻|2
+BACKUP|Extra copy of your files|💻|2
+HASHTAG|Word with a pound sign in front|💻|2
+GPS|Tells you where you are on a map|💻|2
+FLASH DRIVE|Small stick that stores files|💻|2
+HOTSPOT|Shares a phone's internet|💻|2
+PRINTOUT|Paper that comes out of a printer|💻|2
+MEGABYTE|About a million bytes|💻|3
+GIGABYTE|About a billion bytes|💻|3
+TERABYTE|About a trillion bytes|💻|3
+SPREADSHEET|Grid of cells with numbers and formulas|💻|3
+DEBUGGING|Finding and fixing mistakes in code|💻|3
+PROGRAMMING|Writing code|💻|3
+SERVER|Computer that serves websites|💻|3
+ROUTER|Box that shares your internet|💻|3
+MODEM|Connects your home to the internet|💻|3
+PERIPHERAL|Extra device like a mouse or printer|💻|3
+FIRMWARE|Software built into a device|💻|3
+BIOMETRICS|Unlocking with your face or fingerprint|💻|3
+NANOTECH|Machines built at tiny scale|💻|3
+HOLOGRAM|3D image made of light|💻|3
+TELEPROMPTER|Screen that shows words to read aloud|💻|3`],
 toys:['Toys and Games','🧸',`TOY|Something you play with|🧸|1
 TAG|Game where someone is it|🧸|1
 TOP|It spins on its point|🧸|1
@@ -2434,10 +3377,10 @@ BLOCKS|You stack them into towers|🧸|1
 SLIDE|You climb up and zoom down|🧸|1
 SWING|You pump your legs to go higher|🧸|1
 TEDDY|Stuffed bear you hug|🧸|1
-BUBBLES|You blow them with a wand|🧸|1
+SQUIRT TOY|Squeeze it in the bath|🧸|1
 MARBLE|Small glass ball|🧸|1
 CHESS|Game with kings and queens|🧸|1
-CRAYONS|Box of coloring sticks|🧸|1
+FINGER PAINT|Messy art with your hands|🧸|1
 SLIME|Stretchy gooey stuff|🧸|1
 PUPPET|Toy you move with your hand|🧸|1
 RATTLE|Baby toy that makes noise|🧸|1
@@ -2476,7 +3419,62 @@ BOOMERANG|It comes back when you throw it|🧸|3
 PINBALL|Arcade game with flippers|🧸|3
 RUBIKS CUBE|Colorful twisting block|🧸|3
 SOLITAIRE|Card game for one|🧸|3
-DOLLHOUSE|Tiny home with tiny furniture|🧸|3`],
+DOLLHOUSE|Tiny home with tiny furniture|🧸|3
+BALLOON ANIMAL|Twisted latex dog made by a clown|🧸|2
+TEA PARTY|Pretend tea with dolls|🧸|1
+SPINNING TOP|Twirls on its point|🧸|1
+STICKERS|Peel them off and stick them on|🧸|1
+COLORING BOOK|Pages to fill in with crayons|🧸|1
+SIDEWALK CHALK|Draw on the driveway|🧸|1
+TOY BOX|Where all the toys get put away|🧸|1
+RED ROVER|Call someone to run over|🧸|1
+SIMON SAYS|Copy the leader only when told|🧸|1
+DUCK DUCK GOOSE|Tap heads in a circle, then run|🧸|1
+MUSICAL CHAIRS|Grab a seat when the music stops|🧸|2
+FREEZE TAG|Tagged players stand still|🧸|2
+LEAPFROG|Jump over a crouching friend|🧸|2
+TUG OF WAR|Pull the rope to your side|🧸|2
+SPUD|Ball game where you call a number|🧸|2
+FOUR SQUARE|Playground ball game with a king box|🧸|2
+TETHERBALL|Ball on a rope around a pole|🧸|2
+POGO STICK|Bounce around on a spring|🧸|2
+GO FISH|Do you have any sevens|🧸|2
+BINGO|Shout it when your card is full|🧸|2
+TIC TAC TOE|Three in a row with X and O|🧸|2
+HANGMAN|Guess the letters before the drawing is done|🧸|2
+RUMMY|Card game of sets and runs|🧸|3
+GYROSCOPE|Spinning wheel that keeps its balance|🧸|3
+MAHJONG|Tile game from China|🧸|3
+CRIBBAGE|Card game scored with pegs|🧸|3
+DARTBOARD|Throw darts at the bullseye|🧸|3
+AIR HOCKEY|Slide the puck on a cushion of air|🧸|3
+CORNHOLE|Toss bean bags into a hole in a board|🧸|3
+HORSESHOES|Toss them at a stake|🧸|3
+BEANBAG|Small sack filled with beans|🧸|2
+GO CART|Small racing car at the fair|🧸|1
+KICK THE CAN|Hide and seek where you boot a tin|🧸|2
+MOTHER MAY I|Ask before you take giant steps|🧸|1
+HOT POTATO|Pass it fast before the music stops|🧸|1
+RING TOSS|Throw hoops over a peg|🧸|1
+MARCO POLO|Pool game called out with eyes shut|🧸|1
+JACKS|Bounce a ball and scoop up metal stars|🧸|2
+PADDLE BALL|Wooden bat with a rubber sphere on a string|🧸|2
+WOODEN TRAIN|Toy locomotive on a wood track|🧸|1
+TOY SOLDIERS|Little army men|🧸|1
+STACKING CUPS|Nesting beakers for babies|🧸|1
+SHAPE SORTER|Push blocks through matching holes|🧸|1
+BUILDING SET|Box of pieces to make things|🧸|1
+SNOW GLOBE|Shake it to make a winter scene swirl|🧸|1
+WINDUP TOY|Twist the key and it walks|🧸|2
+PAPER AIRPLANE|Folded flyer|🧸|1
+BOARD BOOK|Chunky baby story with stiff pages|🧸|2
+PUPPET SHOW|Hand characters on a little stage|🧸|1
+GLOW STICK|Snap it and it lights up|🧸|1
+WATER BALLOON|Fill it and throw it|🧸|1
+MAZE|Find the way through|🧸|1
+WORD SEARCH|Find hidden terms in a letter grid|🧸|2
+SUDOKU|Fill the grid with numbers 1 to 9|🧸|3
+ORIGAMI|Folding paper into shapes|🧸|3`],
 body:['My Body','🧍',`ARM|It has an elbow|🧍|1
 LEG|It has a knee|🧍|1
 EYE|You see with it|🧍|1
@@ -2535,7 +3533,62 @@ RETINA|Light-sensing layer at the back of the eye|🧍|3
 CEREBELLUM|Part of the brain that controls balance|🧍|3
 BICEPS|Front upper arm muscle|🧍|3
 ABDOMEN|The belly area|🧍|3
-ARTERY|It carries blood away from the heart|🧍|3`]
+ARTERY|It carries blood away from the heart|🧍|3
+HEEL|Back of your foot|🧍|1
+CHEEK|Side of your face|🧍|1
+TOOTH|You chew with it|🧍|1
+LAP|Where a cat sits when you sit down|🧍|1
+FIST|Your hand rolled up tight|🧍|1
+PALM|Inside of your hand|🧍|1
+WAIST|Where you wear a belt|🧍|1
+NAIL|Hard tip on your finger|🧍|1
+BELLY|Your tummy|🧍|1
+BODY|All of you|🧍|1
+SMILE|Happy face|🧍|1
+BLINK|Close and open your eyes fast|🧍|1
+SNEEZE|Achoo|🧍|1
+FRECKLE|Little brown spot on your skin|🧍|1
+DIMPLE|Little dent in your cheek when you smile|🧍|1
+EYELID|Skin that closes over your eye|🧍|1
+EARLOBE|Soft bottom part of your ear|🧍|1
+NOSTRIL|One of two holes in your nose|🧍|1
+BLOOD|Red liquid inside you|🧍|1
+HEALTHY|Well and strong|🧍|2
+SWEAT|Drips when you are hot|🧍|2
+PULSE|Beat you feel in your wrist|🧍|2
+THIGH|Top part of your leg|🧍|2
+TOENAIL|Hard tip on your toe|🧍|2
+JAW|Bone that moves when you chew|🧍|2
+GUMS|Pink part that holds your teeth|🧍|2
+PUPIL|Black center of your eye|🧍|2
+IRIS|Colored part of your eye|🧍|2
+TEARS|Fall when you cry|🧍|2
+BREATH|Air going in and out of your lungs|🧍|2
+JOINT|Where two bones meet|🧍|2
+SHIN|Front of your lower leg|🧍|2
+ARMPIT|Under your shoulder|🧍|2
+TUMMY ACHE|When your belly hurts|🧍|2
+EARDRUM|Thin skin in your ear that vibrates|🧍|3
+TRACHEA|The windpipe|🧍|3
+HAMSTRING|Muscle at the back of your thigh|🧍|3
+FEMUR|The thigh bone|🧍|3
+PATELLA|The kneecap|🧍|3
+TONSILS|Lumps at the back of your throat|🧍|3
+SALIVA|Spit|🧍|3
+CORNEA|Clear front layer of the eye|🧍|3
+BLADDER|Holds liquid waste|🧍|3
+GALLBLADDER|Stores bile from the liver|🧍|3
+APPENDIX|Small pouch off the intestine|🧍|3
+CAPILLARY|Tiniest blood vessel|🧍|3
+HORMONE|Body's chemical messenger|🧍|3
+METABOLISM|How your body turns food into energy|🧍|3
+NEURON|Nerve cell|🧍|3
+PLATELET|Helps blood clot|🧍|3
+QUADRICEPS|Big muscles on the front of your thigh|🧍|3
+TRICEPS|Muscle on the back of your upper arm|🧍|3
+HEMOGLOBIN|Carries oxygen in red blood cells|🧍|3
+COCHLEA|Snail shaped part of the inner ear|🧍|3
+TIBIA|The shin bone|🧍|3`]
 };
 const CATS={};
 for(const k in RAW){const[name,icon,txt]=RAW[k];CATS[k]={name,icon,words:txt.trim().split('\n').map(l=>{const[w,c,e,t]=l.split('|');return{w:w.trim(),c,e,t:+t,cat:k};})};}
@@ -2666,7 +3719,7 @@ document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.h
 
 /* ================= SCENE (canvas: cave, cliff, lava) ================= */
 const sky=$('#sky'),sx=sky.getContext('2d'),fx=$('#fx'),fxx=fx.getContext('2d');
-let W=0,H=0,DPR=1,parts=[],embers=[],bubbles=[],drips=[],PAL=THEMES[0].pal,spurtT=1.5,dripT=1;
+let W=0,H=0,DPR=1,parts=[],embers=[],bubbles=[],drips=[],steam=[],glows=[],PAL=THEMES[0].pal,spurtT=1.5,dripT=1;
 const V={climb:0,climbT:0,lava:1,lavaT:1,total:5,shake:0,win:0,flash:0,surge:0,pT:1,slow:0,tc:[0,0],tcT:[0,0]};let TEAMDRAW=-1;let tClock=0;
 const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);};
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;for(const c of[sky,fx]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}sx.setTransform(DPR,0,0,DPR,0,0);fxx.setTransform(DPR,0,0,DPR,0,0);
@@ -2680,8 +3733,29 @@ function geom(){
   return{game,h,cx,pw,feet,sp,surf};
 }
 const ledgeX=(g,i)=>g.cx+(i%2?1:-1)*g.pw*.4;
+/* The climb from one ledge to the next: the climber turns to face the rock, reaches up hand over hand,
+   pulls up to the next ledge, then turns back round and lands. The camera follows once he is most of the way up. */
+const CLIMB={on:false,a:0,b:0,t:0,dur:.82,x0:0,turned:false};let heroPos=0;
+const easeIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function climbReset(){CLIMB.on=false;heroPos=0;const hb=$('#heroBox');if(hb){hb.style.transition='';const hi=$('#gameGlim');hi.style.transform='';const gl=hi.querySelector('.glim');if(gl)gl.classList.remove('climbing','back');}}
+function startClimb(to){const g=geom(),hb=$('#heroBox'),hi=$('#gameGlim'),gl=hi.querySelector('.glim');
+  if(reduced()||!g.game){CLIMB.on=false;heroPos=to;V.climbT=to;placeHero();return;}
+  CLIMB.x0=parseFloat(hb.style.left)||ledgeX(g,to-1);CLIMB.a=CLIMB.on?heroPos:to-1;CLIMB.b=to;CLIMB.t=CLIMB.on?.12:0;CLIMB.on=true;CLIMB.turned=true;
+  hb.style.transition='none';if(gl){gl.classList.remove('climbing');void gl.getBoundingClientRect();gl.classList.add('climbing','back');}}
+function climbTick(g,dt){if(!CLIMB.on)return;if(!G||cur!=='game'||G.mode==='team'){CLIMB.on=false;return;}
+  CLIMB.t+=dt;const p=Math.min(1,CLIMB.t/CLIMB.dur),m=p<.16?0:p>.86?1:easeIO((p-.16)/.7);
+  heroPos=CLIMB.a+(CLIMB.b-CLIMB.a)*m;V.climbT=p>.72?CLIMB.b:CLIMB.a;
+  const hb=$('#heroBox'),hi=$('#gameGlim'),gl=hi.querySelector('.glim'),dir=CLIMB.b%2?1:-1;
+  // up the rock first, then across onto the ledge
+  const mx=easeIO(Math.min(1,Math.max(0,(m-.25)/.75))),x=CLIMB.x0+(ledgeX(g,CLIMB.b)-CLIMB.x0)*mx;
+  const pull=Math.sin(m*Math.PI*3)*2.2*(1-m); // a small heave on each pull
+  hb.style.left=x+'px';hb.style.top=(g.feet+(V.climb-heroPos)*g.sp-pull)+'px';
+  hi.style.transform=`rotate(${(p<.86?dir*5*Math.sin(Math.min(1,p/.3)*Math.PI/2):0).toFixed(2)}deg)`;
+  if(p>=.86&&CLIMB.turned){CLIMB.turned=false;if(gl)gl.classList.remove('back');}
+  if(p>=1){CLIMB.on=false;if(gl)gl.classList.remove('climbing');hi.style.transform='';hb.style.transition='';hi.classList.remove('jump','land');void hi.offsetWidth;hi.classList.add('land');
+    burst(x,g.feet-4,{n:9,colors:['#d9c2ae','#a48672','#ffe0a0'],speed:110,g:260,kind:'dot',life:.55});placeHero();}}
 const ledgeY=(g,i)=>g.feet+(V.climb-i)*g.sp;
-function placeHero(){const g=geom();if(!g.game)return;if(G.mode==='team')return placeTeams(g);const hb=$('#heroBox');const step=G.steps||0;
+function placeHero(){const g=geom();if(!g.game)return;if(G.mode==='team')return placeTeams(g);if(CLIMB.on)return;const hb=$('#heroBox');const step=G.steps||0;
   const hh=clamp(g.h*.2,62,96);hb.style.width=(hh*100/124)+'px';hb.style.height=hh+'px';
   hb.style.left=ledgeX(g,step)+'px';hb.style.top=g.feet+'px';}
 function tgeom(g,k){return{...g,cx:W/2+(k?1:-1)*Math.min(W*.235,210),pw:clamp(W*.165,56,112)};}
@@ -2698,20 +3772,60 @@ function sideWall(g,dir,base,amp,par,seed,fill,rim){
   sx.beginPath();const ex=dir<0?-2:W+2;sx.moveTo(ex,-60);const pts=[];
   for(let j=j0;j<=j1;j++){const y=j*step+scroll;const x=dir<0?base+hsh(j*7.3+seed)*amp:W-base-hsh(j*5.1+seed+9)*amp;pts.push([x,y]);sx.lineTo(x,y);}
   sx.lineTo(ex,H+60);sx.closePath();sx.fillStyle=fill;sx.fill();
+  sx.save();sx.clip();rockOver(seed*137,scroll,par>.5?.95:.7,par>.5?.55:.4);
+  // the edge facing the lava catches its light
+  const eg=sx.createLinearGradient(0,0,0,H);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,`rgba(${PAL.glow},${par>.5?.16:.08})`);sx.strokeStyle=eg;sx.lineWidth=par>.5?16:10;sx.beginPath();pts.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.stroke();sx.restore();
   if(rim){sx.beginPath();pts.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.strokeStyle=rim;sx.lineWidth=2;sx.stroke();}
 }
+
+/* ---- Painted textures: drawn once, then reused every frame as repeating patterns ---- */
+const TEX={pal:null,rockP:null,crustP:null};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// grey rock grain: soft lumps, cracks and speckles around middle grey, for the 'overlay' blend (grey = no change)
+function makeRock(){const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=mulberry(7);
+  x.fillStyle='#808080';x.fillRect(0,0,S,S);
+  const wrap=f=>{for(const ox of[-S,0,S])for(const oy of[-S,0,S])f(ox,oy);};
+  for(const[n,rad,a]of[[36,130,.2],[110,55,.18],[380,20,.16],[1400,6,.2]])for(let i=0;i<n;i++){const px=r()*S,py=r()*S,rr=rad*(.6+r()*.8),col=r()<.5?'255,255,255':'0,0,0',sy=.55+r()*.5;
+    wrap((ox,oy)=>{const gx=px+ox,gy=py+oy;if(gx+rr<0||gx-rr>S||gy+rr<0||gy-rr>S)return;x.save();x.translate(gx,gy);x.scale(1,sy);const g=x.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(-rr,-rr,rr*2,rr*2);x.restore();});}
+  x.lineCap='round';x.lineJoin='round';
+  for(let i=0;i<30;i++){let px=r()*S,py=r()*S,ang=r()*6.283;const pts=[[px,py]],n=3+(r()*8|0);for(let k=0;k<n;k++){ang+=(r()-.5)*1.5;const l=8+r()*24;px+=Math.cos(ang)*l;py+=Math.sin(ang)*l;pts.push([px,py]);}
+    const w=1.4+r()*2;wrap((ox,oy)=>{const line=(dy,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();pts.forEach(([a,b],k)=>k?x.lineTo(a+ox,b+oy+dy):x.moveTo(a+ox,b+oy+dy));x.stroke();};
+      line(w*.9,'rgba(255,255,255,.28)',w);line(0,'rgba(0,0,0,.7)',w);});}
+  for(let i=0;i<6000;i++){x.fillStyle=r()<.5?'rgba(255,255,255,.22)':'rgba(0,0,0,.28)';const z=1+r()*1.6;x.fillRect(r()*S,r()*S,z,z);}
+  return c;}
+// cooling crust on the lava: dark plates with glowing cracks between them (a seamless Voronoi pattern)
+function makeCrust(P){const S=320,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),img=x.createImageData(S,S),d=img.data,r=mulberry(11);
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const dk=hex(P.lava[3]),hi=hex(P.lava[0]),mid=hex(P.lava[1]);
+  // plates of different sizes; about a third are melted thin so the lava glows through
+  const pts=[];for(let i=0;i<26;i++){const v=r();pts.push([r()*S,r()*S,v<.3?.12+v*.5:.55+r()*.45]);}
+  const T=6.2832/S,sm=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+  for(let py=0;py<S;py++)for(let px=0;px<S;px++){
+    // bend the space a little so the cracks wiggle instead of running straight (whole-number waves keep the tile seamless)
+    const wx=px+9*Math.sin(py*T*3+1.3)+4*Math.sin((px+py)*T*7),wy=py+9*Math.sin(px*T*2+.4)+4*Math.sin((px-py)*T*6+2);
+    let f1=1e9,f2=1e9,c1=0;
+    for(const q of pts){let dx=Math.abs(((wx-q[0])%S+S)%S),dy=Math.abs(((wy-q[1])%S+S)%S);if(dx>S/2)dx=S-dx;if(dy>S/2)dy=S-dy;const dd=dx*dx+dy*dy;if(dd<f1){f2=f1;f1=dd;c1=q[2];}else if(dd<f2)f2=dd;}
+    const e=Math.sqrt(f2)-Math.sqrt(f1),k=Math.min(1,e/18);
+    const grain=1;
+    const ca=sm((k-.1)/.55)*.85*c1*grain,ga=(1-sm(k/.2))*.9,o=(py*S+px)*4;
+    if(ca>=ga){const sh=.38+.3*c1;d[o]=dk[0]*sh;d[o+1]=dk[1]*sh;d[o+2]=dk[2]*sh;d[o+3]=ca*255;}
+    else{const m=k/.2;d[o]=hi[0]+(mid[0]-hi[0])*m;d[o+1]=hi[1]+(mid[1]-hi[1])*m;d[o+2]=hi[2]+(mid[2]-hi[2])*m;d[o+3]=ga*255;}}
+  x.putImageData(img,0,0);return c;}
+function texReady(P){if(!TEX.rockP)TEX.rockP=sx.createPattern(makeRock(),'repeat');if(TEX.pal!==P){TEX.pal=P;TEX.crustP=sx.createPattern(makeCrust(P),'repeat');}}
+// lay the rock grain over whatever is clipped right now
+function rockOver(ox,oy,a,sc){const p=TEX.rockP;if(!p)return;sx.save();p.setTransform(new DOMMatrix([sc,0,0,sc,ox,oy]));sx.globalCompositeOperation='overlay';sx.globalAlpha=a;sx.fillStyle=p;sx.fillRect(-20,-120,W+40,H+240);sx.restore();}
 const rmq=()=>reduced();
+const hq=()=>typeof FX!=='undefined'&&FX.on; // High quality lava effects (see extras.js)
 let tPrev=performance.now();
 function frame(now){
-  let dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;if(V.slow>0){V.slow-=dt;dt*=.28;}tClock+=dt;const t=tClock;const rm=reduced();
-  V.climb+=(V.climbT-V.climb)*Math.min(1,dt*7);V.lava+=(V.lavaT-V.lava)*Math.min(1,dt*3.2);
+  let dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;if(typeof fxTick==='function')fxTick(dt);if(V.slow>0){V.slow-=dt;dt*=.28;}tClock+=dt;const t=tClock;const rm=reduced();
+  climbTick(geom(),dt);V.climb+=(V.climbT-V.climb)*Math.min(1,dt*7);V.lava+=(V.lavaT-V.lava)*Math.min(1,dt*3.2);
   if(V.lavaT<V.pT-.001){V.surge=1;}V.pT=V.lavaT;V.surge=Math.max(0,V.surge-dt*.9);V.shake=Math.max(0,V.shake-dt*2.6);V.win=Math.max(0,V.win-dt*.5);V.flash=Math.max(0,V.flash-dt*2.5);
-  const g=geom(),P=PAL,GL=P.glow;
+  const g=geom(),P=PAL,GL=P.glow;texReady(P);
   sx.save();
   if(V.shake>0&&!rm)sx.translate((Math.random()-.5)*9*V.shake,(Math.random()-.5)*9*V.shake);
   // 1. deep cave background
   let gr=sx.createLinearGradient(0,0,0,g.h);gr.addColorStop(0,P.bg[0]);gr.addColorStop(.55,P.bg[1]);gr.addColorStop(1,P.bg[2]);
-  sx.fillStyle=gr;sx.fillRect(-10,-10,W+20,H+20);
+  sx.fillStyle=gr;sx.fillRect(-10,-10,W+20,H+20);if(hq())rockOver(0,V.climb*g.sp*.15,.3,.8);
   // soft light shafts from above
   sx.globalCompositeOperation='lighter';
   for(let i=0;i<3;i++){const bx=W*(.2+.3*i)+Math.sin(t*.2+i)*14;const sh=sx.createLinearGradient(bx,0,bx-60,g.h*.8);sh.addColorStop(0,`rgba(${P.shaft},.05)`);sh.addColorStop(1,`rgba(${P.shaft},0)`);
@@ -2723,10 +3837,12 @@ function frame(now){
   let wg2=sx.createLinearGradient(0,g.surf-g.h*.7,0,g.surf);wg2.addColorStop(0,P.wall[1]);wg2.addColorStop(1,P.wall[0]);
   drawFalls(g,t,dt,P,GL,rm);const rimA=.2+.09*Math.sin(t*2.3)+V.surge*.25;sideWall(g,-1,W*.02,W*.09,.7,3,wg2,`rgba(${GL},${rimA})`);sideWall(g,1,W*.02,W*.09,.7,4,wg2,`rgba(${GL},${rimA})`);
   // stalactites along the top
-  sx.fillStyle=P.wall[1];for(let i=0;i<9;i++){const x=W*(i+.5)/9+(hsh(i+40)-.5)*30,l=18+hsh(i+60)*46,w=9+hsh(i+80)*12;sx.beginPath();sx.moveTo(x-w,-4);sx.lineTo(x+w,-4);sx.lineTo(x+(hsh(i+3)-.5)*6,l);sx.closePath();sx.fill();}
+  sx.beginPath();for(let i=0;i<9;i++){const x=W*(i+.5)/9+(hsh(i+40)-.5)*30,l=18+hsh(i+60)*46,w=9+hsh(i+80)*12;sx.moveTo(x-w,-4);sx.lineTo(x+w,-4);sx.lineTo(x+(hsh(i+3)-.5)*6,l);sx.closePath();}
+  {const stg=sx.createLinearGradient(0,0,0,64);stg.addColorStop(0,P.wall[1]);stg.addColorStop(1,P.rock[2]);sx.fillStyle=stg;sx.fill();sx.save();sx.clip();rockOver(50,0,.8,.4);sx.restore();}
   if(g.game){if(G.mode==='team')drawTeams(g,t,dt,P,GL);else drawCliff(g,t,P,GL);}
   drawDrips(g,t,dt,P,rm);
   drawLava(g,t,dt,P,GL,rm);
+  if(hq()&&!rm){drawSteam(g,t,dt);drawAsh(g,t,dt);heatHaze(g,t);}
   // vignette
   const vg=sx.createRadialGradient(W/2,g.h*.5,Math.min(W,g.h)*.35,W/2,g.h*.5,Math.max(W,g.h)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');sx.fillStyle=vg;sx.fillRect(-10,-10,W+20,g.h+20);
   if(V.flash>0){sx.fillStyle=`rgba(${GL},${V.flash*.22})`;sx.fillRect(-10,-10,W+20,g.h+20);}
@@ -2754,7 +3870,7 @@ function drawCliff(g,t,P,GL){
   sx.save();sx.shadowColor='rgba(0,0,0,.6)';sx.shadowBlur=30;path();
   const pg=sx.createLinearGradient(g.cx-g.pw,0,g.cx+g.pw,0);pg.addColorStop(0,P.rock[2]);pg.addColorStop(.3,P.rock[1]);pg.addColorStop(.62,P.rock[0]);pg.addColorStop(1,P.rock[2]);
   sx.fillStyle=pg;sx.fill();sx.restore();
-  sx.save();path();sx.clip();
+  sx.save();path();sx.clip();rockOver(g.cx*.37+31,scroll,.9,.5);
   // rock facets, cracks and crystals (seeded, scroll with the climb)
   for(let j=j0;j<=j1;j++){const y=j*step+scroll;
     for(let k=0;k<3;k++){const s=j*11.3+k*5.7;const fxp=g.cx-g.pw+hsh(s)*g.pw*2,fw=30+hsh(s+1)*g.pw*.7,fh=16+hsh(s+2)*30,fy=y+hsh(s+3)*step;
@@ -2781,11 +3897,13 @@ function drawCliff(g,t,P,GL){
   const wob=G&&G.lives===1&&!G.ended&&!rmq()?(G.mode==='team'?G.tsteps[TEAMDRAW]:G.steps):-9;
   for(let i=0;i<=V.total;i++){const y=ledgeY(g,i)+(i===wob?Math.sin(t*46)*1.6:0);if(y<-40||y>g.h+40)continue;const x=ledgeX(g,i)+(i===wob?Math.sin(t*61)*1.8:0),top=i===V.total,w=top?g.pw*1.5:Math.min(92,g.pw*.86),hx=top?g.cx:x;
     sx.fillStyle='rgba(0,0,0,.42)';sx.beginPath();sx.moveTo(hx-w/2+8,y+14);sx.lineTo(hx+w/2-6,y+14);sx.lineTo(hx+w*.2,y+34);sx.lineTo(hx-w*.25,y+30);sx.closePath();sx.fill();
-    // front face
-    sx.beginPath();sx.moveTo(hx-w/2,y+2);sx.lineTo(hx+w/2,y+2);sx.lineTo(hx+w/2-9,y+16);sx.lineTo(hx+w*.12,y+19);sx.lineTo(hx-w/2+11,y+15);sx.closePath();
-    const fg=sx.createLinearGradient(0,y,0,y+19);fg.addColorStop(0,P.ledge[1]);fg.addColorStop(1,P.ledge[2]);sx.fillStyle=fg;sx.fill();
+    // front face (a rough rock slab that narrows underneath)
+    const front=()=>{sx.beginPath();sx.moveTo(hx-w/2,y+2);sx.lineTo(hx+w/2,y+2);sx.lineTo(hx+w/2-6,y+11);sx.lineTo(hx+w/2-14,y+19);sx.lineTo(hx+w*.12,y+23);sx.lineTo(hx-w*.2,y+21);sx.lineTo(hx-w/2+12,y+18);sx.lineTo(hx-w/2+4,y+10);sx.closePath();};
+    front();const fg=sx.createLinearGradient(0,y,0,y+23);fg.addColorStop(0,P.ledge[1]);fg.addColorStop(1,P.ledge[2]);sx.fillStyle=fg;sx.fill();
+    sx.save();sx.clip();rockOver(i*53,y,.75,.33);const ug=sx.createLinearGradient(0,y+8,0,y+24);ug.addColorStop(0,`rgba(${GL},0)`);ug.addColorStop(1,`rgba(${GL},.28)`);sx.fillStyle=ug;sx.fillRect(hx-w/2,y,w,26);sx.restore();
     // top face
-    sx.beginPath();sx.moveTo(hx-w/2-3,y+2);sx.lineTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.lineTo(hx+w/2+3,y+2);sx.closePath();sx.fillStyle=P.ledge[0];sx.fill();
+    sx.beginPath();sx.moveTo(hx-w/2-3,y+2);sx.lineTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.lineTo(hx+w/2+3,y+2);sx.closePath();
+    const tg=sx.createLinearGradient(0,y-5,0,y+2);tg.addColorStop(0,P.ledge[0]);tg.addColorStop(1,P.ledge[1]);sx.fillStyle=tg;sx.fill();sx.save();sx.clip();rockOver(i*53+20,y,.5,.33);sx.restore();
     sx.strokeStyle='rgba(255,240,220,.35)';sx.lineWidth=1.5;sx.beginPath();sx.moveTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.stroke();
     if(i===next&&i<V.total){sx.save();sx.globalAlpha=.45+.3*Math.sin(t*5);sx.strokeStyle=P.lava[0];sx.shadowColor=P.lava[1];sx.shadowBlur=10;sx.lineWidth=2;sx.beginPath();sx.moveTo(hx-w/2+6,y-5);sx.lineTo(hx+w/2-5,y-5);sx.stroke();sx.restore();}
     if(top){ // finish flag
@@ -2817,24 +3935,61 @@ function drawLava(g,t,dt,P,GL,rm){
   // glowing veins that flow across the lava
   sx.lineCap='round';for(let i=0;i<4;i++){const y0=s+16+i*24;sx.strokeStyle=`rgba(255,244,170,${.4-i*.07})`;sx.lineWidth=3.2-i*.5;sx.beginPath();
     for(let x=-10;x<=W+10;x+=10){const y=y0+Math.sin(x*.021-t*(2.2+i*.5)+i*2.1)*6+Math.sin(x*.052-t*3.1+i)*2.5;x<-9?sx.moveTo(x,y):sx.lineTo(x,y);}sx.stroke();}
+  if(TEX.crustP){const cp=TEX.crustP;sx.save();sx.globalAlpha=.9;
+    cp.setTransform(new DOMMatrix([.9,0,0,.32,-t*10,s+2]));sx.fillStyle=cp;sx.globalAlpha=.68;sx.fillRect(-10,s-14,W+20,bot-s+20);sx.restore();}
+  if(hq())drawCrust(s,t,P);
   // bubbles
-  if(!rm&&Math.random()<dt*4)bubbles.push({x:Math.random()*W,r:4+Math.random()*9,a:0,d:.9+Math.random()*1.2});
+  if(!rm&&Math.random()<dt*(hq()?7:4))bubbles.push({x:Math.random()*W,r:4+Math.random()*9,a:0,d:.9+Math.random()*1.2});
   for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.a+=dt;const k=b.a/b.d;if(k>=1){for(let e=0;e<4;e++)embers.push({x:b.x,y:waveY(b.x,t,s)-2,vx:(Math.random()-.5)*50,vy:-40-Math.random()*70,l:.8+Math.random()*.6,m:1.2,s:1.5+Math.random()*2});bubbles.splice(i,1);continue;}
     const by=waveY(b.x,t,s)+3,r=b.r*k;sx.fillStyle=P.lava[1];sx.beginPath();sx.arc(b.x,by,r,Math.PI,0);sx.fill();sx.fillStyle='rgba(255,255,230,.8)';sx.beginPath();sx.arc(b.x-r*.3,by-r*.45,r*.22,0,6.283);sx.fill();}
   sx.restore();
   // bright crest line
-  sx.save();sx.shadowColor=P.lava[1];sx.shadowBlur=14;sx.strokeStyle=P.lava[0];sx.lineWidth=2.5;sx.beginPath();for(let x=-10;x<=W+10;x+=6){const y=waveY(x,t,s);x<-9?sx.moveTo(x,y):sx.lineTo(x,y);}sx.stroke();sx.restore();
+  sx.save();sx.shadowColor=P.lava[1];sx.shadowBlur=hq()?28:14;sx.strokeStyle=P.lava[0];sx.lineWidth=hq()?3.2:2.5;sx.beginPath();for(let x=-10;x<=W+10;x+=6){const y=waveY(x,t,s);x<-9?sx.moveTo(x,y):sx.lineTo(x,y);}sx.stroke();sx.restore();
   // lava spurts that jump up and fall back
   if(!rm){spurtT-=dt*(1+V.surge*3);if(spurtT<=0){spurtT=1.1+Math.random()*1.9;const x=W*(.06+Math.random()*.88),big=Math.random()<.35?1.5:1;
-    for(let k=0;k<13;k++)embers.push({x:x+(Math.random()-.5)*10,y:waveY(x,t,s)-2,vx:(Math.random()-.5)*90*big,vy:-(150+Math.random()*170)*big,l:1.6,m:1.2,gv:560,blob:1,s:2.4+Math.random()*3.2});}}
+    if(hq())glows.push({x,y:waveY(x,t,s),l:1,r:120*big});for(let k=0;k<(hq()?20:13);k++)embers.push({x:x+(Math.random()-.5)*10,y:waveY(x,t,s)-2,vx:(Math.random()-.5)*90*big,vy:-(150+Math.random()*170)*big,l:1.6,m:1.2,gv:560,blob:1,s:2.4+Math.random()*3.2});}}
   // rising embers
-  if(!rm&&Math.random()<dt*(g.game?9:7)){const x=Math.random()*W;embers.push({x,y:waveY(x,t,s),vx:(Math.random()-.5)*16,vy:-22-Math.random()*50,l:1.5+Math.random()*2.5,m:4,s:.8+Math.random()*1.5});}
+  if(!rm&&Math.random()<dt*(g.game?9:7)*(hq()?2.6:1)){const x=Math.random()*W;embers.push({x,y:waveY(x,t,s),vx:(Math.random()-.5)*16,vy:-22-Math.random()*50,l:1.5+Math.random()*2.5,m:4,s:.8+Math.random()*1.5});}
   sx.globalCompositeOperation='lighter';
   for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.l-=dt;if(e.l<=0){embers.splice(i,1);continue;}e.x+=e.vx*dt+Math.sin(t*3+i)*.3;e.y+=e.vy*dt;e.vy+=(e.gv||(e.m<2?90:0))*dt;if(e.gv&&e.vy>0&&e.y>waveY(e.x,t,s)+4){embers.splice(i,1);continue;}
-    const a=e.blob?Math.min(1,e.l*3):Math.min(1,e.l/1.2)*(.6+.4*Math.sin(t*9+i));sx.fillStyle=`rgba(${P.emberRGB},${a})`;sx.beginPath();sx.arc(e.x,e.y,e.s,0,6.283);sx.fill();sx.fillStyle=`rgba(${P.emberRGB},${a*.12})`;sx.beginPath();sx.arc(e.x,e.y,e.s*2.4,0,6.283);sx.fill();}
+    const a=e.blob?Math.min(1,e.l*3):Math.min(1,e.l/1.2)*(.6+.4*Math.sin(t*9+i));if(hq()){sx.strokeStyle=`rgba(${P.emberRGB},${a*.45})`;sx.lineWidth=e.s*1.1;sx.beginPath();sx.moveTo(e.x-e.vx*.05,e.y-e.vy*.05);sx.lineTo(e.x,e.y);sx.stroke();}sx.fillStyle=`rgba(${P.emberRGB},${a})`;sx.beginPath();sx.arc(e.x,e.y,e.s,0,6.283);sx.fill();sx.fillStyle=`rgba(${P.emberRGB},${a*.12})`;sx.beginPath();sx.arc(e.x,e.y,e.s*2.4,0,6.283);sx.fill();}
   sx.globalCompositeOperation='source-over';
-  if(embers.length>340)embers.splice(0,embers.length-340);
+  if(embers.length>(hq()?700:340))embers.splice(0,embers.length-(hq()?700:340));
+  // warm light that spurts throw onto the cave walls
+  if(glows.length){sx.globalCompositeOperation='lighter';for(let i=glows.length-1;i>=0;i--){const o=glows[i];o.l-=dt*1.4;if(o.l<=0){glows.splice(i,1);continue;}
+    const rg=sx.createRadialGradient(o.x,o.y,4,o.x,o.y,o.r);rg.addColorStop(0,`rgba(${GL},${.32*o.l})`);rg.addColorStop(1,`rgba(${GL},0)`);sx.fillStyle=rg;sx.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2);}
+    sx.globalCompositeOperation='source-over';}
 }
+// High: glowing hot spots and dark patches of cooling crust drift slowly across the lava
+function drawCrust(s,t,P){
+  for(let i=0;i<8;i++){const sp=8+hsh(i+70)*16,cx=((hsh(i+50)*(W+300)+t*sp)%(W+300))-150,cy=s+30+hsh(i+90)*110,rw=40+hsh(i+110)*60;
+    sx.save();sx.translate(cx,cy);sx.scale(1,.28);const rg=sx.createRadialGradient(0,0,0,0,0,rw);
+    rg.addColorStop(0,'rgba(45,6,0,.55)');rg.addColorStop(.6,'rgba(70,10,0,.3)');rg.addColorStop(.85,`rgba(255,210,120,${.18+.1*Math.sin(t*1.7+i)})`);rg.addColorStop(1,'rgba(255,200,100,0)');
+    sx.fillStyle=rg;sx.beginPath();sx.arc(0,0,rw,0,6.283);sx.fill();sx.restore();}
+  sx.globalCompositeOperation='lighter';
+  for(let i=0;i<5;i++){const sp=14+hsh(i+150)*20,cx=((hsh(i+160)*(W+200)-t*sp)%(W+200)+W+200)%(W+200)-100,cy=s+14+hsh(i+170)*70,r=30+hsh(i+180)*40,a=.22+.14*Math.sin(t*2.2+i*1.7);
+    sx.save();sx.translate(cx,cy);sx.scale(1,.4);const hg=sx.createRadialGradient(0,0,0,0,0,r);hg.addColorStop(0,`rgba(255,255,220,${a})`);hg.addColorStop(.5,`rgba(255,200,80,${a*.6})`);hg.addColorStop(1,'rgba(255,120,20,0)');
+    sx.fillStyle=hg;sx.beginPath();sx.arc(0,0,r,0,6.283);sx.fill();sx.restore();}
+  sx.globalCompositeOperation='source-over';}
+// High: grey ash drifting down through the cave
+let ash=[];
+function drawAsh(g,t,dt){if(Math.random()<dt*7)ash.push({x:Math.random()*W,y:-6,vy:14+Math.random()*22,s:1+Math.random()*2.2,ph:Math.random()*6,r:Math.random()*6});
+  sx.fillStyle='rgba(190,170,160,.5)';
+  for(let i=ash.length-1;i>=0;i--){const f=ash[i];f.y+=f.vy*dt;f.x+=Math.sin(t*1.3+f.ph)*12*dt;f.r+=dt*2;if(f.y>g.surf-4){ash.splice(i,1);continue;}
+    sx.save();sx.translate(f.x,f.y);sx.rotate(f.r);sx.fillRect(-f.s,-f.s*.4,f.s*2,f.s*.8);sx.restore();}
+  if(ash.length>90)ash.splice(0,ash.length-90);}
+// High: soft steam and smoke rising off the lava
+function drawSteam(g,t,dt){if(Math.random()<dt*8){const x=Math.random()*W;steam.push({x,y:waveY(x,t,g.surf)-4,r:10+Math.random()*12,l:0,d:2.6+Math.random()*1.6,vx:(Math.random()-.5)*12,dark:Math.random()<.4});}
+  for(let i=steam.length-1;i>=0;i--){const m=steam[i];m.l+=dt;if(m.l>=m.d){steam.splice(i,1);continue;}const k=m.l/m.d;m.y-=dt*(26+18*k);m.x+=m.vx*dt+Math.sin(t+i)*.2;
+    const r=m.r*(1+k*2.2),a=(k<.2?k/.2:1-(k-.2)/.8)*(m.dark?.24:.16);const c=m.dark?'30,18,16':'255,225,200';
+    const rg=sx.createRadialGradient(m.x,m.y,0,m.x,m.y,r);rg.addColorStop(0,`rgba(${c},${a})`);rg.addColorStop(1,`rgba(${c},0)`);sx.fillStyle=rg;sx.fillRect(m.x-r,m.y-r,r*2,r*2);}
+  if(steam.length>80)steam.splice(0,steam.length-80);}
+// High: the air above the lava ripples with heat (the picture is copied back in thin, wavy strips)
+function heatHaze(g,t){const top=Math.max(0,g.surf-130),bot=g.surf-2,band=4;if(bot-top<20)return;
+  sx.save();sx.setTransform(1,0,0,1,0,0);
+  for(let y=top;y<bot;y+=band){const k=1-(bot-y)/(bot-top),off=Math.sin(y*.11+t*6)*1.8*k*DPR;
+    sx.drawImage(sky,0,Math.round(y*DPR),sky.width,Math.ceil(band*DPR),off,Math.round(y*DPR),sky.width,Math.ceil(band*DPR));}
+  sx.restore();}
 function drawFalls(g,t,dt,P,GL,rm){
   const w=clamp(W*.032,9,22),top=-12,bot=g.surf+8,len=bot-top;if(len<20)return;
   [W*.19,W*.81].forEach((x0,fi)=>{
@@ -2872,26 +4027,36 @@ addEventListener('resize',resize);
 
 /* ================= CLIMBER (mascot) ================= */
 function glimSVG(jacket){return glimRaw().replaceAll('url(#hJacket)',`url(#${jacket||'hJacket'})`);}
-function glimRaw(){const o='stroke="#2a1410" stroke-width="2.4" stroke-linejoin="round"';return `<svg class="glim" viewBox="0 0 100 124" aria-hidden="true">
+function glimRaw(){const o='stroke="#2a1410" stroke-width="2.4" stroke-linejoin="round"',t='stroke="#2a1410" stroke-width="1.6" stroke-linejoin="round"';
+  const glove=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#hGlove)" ${o}/><path d="M${x-r*.55} ${y-r*.15} q${r*.55} ${-r*.5} ${r*1.1} 0" stroke="rgba(255,255,255,.45)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const coil=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="11" ry="6" fill="none" stroke="#2a1410" stroke-width="6"/><ellipse cx="${cx}" cy="${cy}" rx="11" ry="6" fill="none" stroke="#e9c46a" stroke-width="3.6"/><ellipse cx="${cx}" cy="${cy-1.5}" rx="8" ry="3.6" fill="none" stroke="#c94f2c" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  return `<svg class="glim" viewBox="0 0 100 124" aria-hidden="true">
 <ellipse cx="50" cy="119" rx="25" ry="4.5" fill="rgba(0,0,0,.38)"/>
-<rect x="23" y="60" width="54" height="40" rx="15" fill="url(#hPack)" ${o}/>
-<rect x="34" y="92" width="14" height="19" rx="5" fill="#2d4a66" ${o}/><rect x="52" y="92" width="14" height="19" rx="5" fill="#2d4a66" ${o}/>
-<path d="M30 117 v-6 a6 6 0 0 1 6 -6 h10 a4 4 0 0 1 4 4 v8 z" fill="#6b3d22" ${o}/><path d="M70 117 v-6 a6 6 0 0 0 -6 -6 h-10 a4 4 0 0 0 -4 4 v8 z" fill="#6b3d22" ${o}/>
-<path d="M32 113 h16 M52 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/>
-<g class="armsD"><rect x="20" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(14 26 68)"/><circle cx="21" cy="92" r="6.5" fill="#f7bd8a" ${o}/>
-<rect x="67" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-14 74 68)"/><circle cx="79" cy="92" r="6.5" fill="#f7bd8a" ${o}/></g>
-<g class="armsU"><rect x="17" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-22 24 70)"/><circle cx="13" cy="42" r="6.5" fill="#f7bd8a" ${o}/>
-<rect x="70" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(22 76 70)"/><circle cx="87" cy="42" r="6.5" fill="#f7bd8a" ${o}/></g>
+<g class="packF"><rect x="23" y="60" width="54" height="40" rx="15" fill="url(#hPack)" ${o}/><g transform="translate(70 70) rotate(70)">${coil(0,0)}</g></g>
+<g class="legL"><rect x="34" y="91" width="14" height="20" rx="5" fill="url(#hPants)" ${o}/><path d="M30 117 v-6 a6 6 0 0 1 6 -6 h10 a4 4 0 0 1 4 4 v8 z" fill="#6b3d22" ${o}/><path d="M32 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/><path d="M34.5 97 h13" stroke="#e8432b" stroke-width="3.2" stroke-linecap="round"/></g>
+<g class="legR"><rect x="52" y="91" width="14" height="20" rx="5" fill="url(#hPants)" ${o}/><path d="M70 117 v-6 a6 6 0 0 0 -6 -6 h-10 a4 4 0 0 0 -4 4 v8 z" fill="#6b3d22" ${o}/><path d="M52 113 h16" stroke="#f1c27a" stroke-width="2" stroke-linecap="round"/><path d="M52.5 97 h13" stroke="#e8432b" stroke-width="3.2" stroke-linecap="round"/></g>
+<g class="armsD"><rect x="20" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(14 26 68)"/>${glove(21,92,6.5)}
+<rect x="67" y="66" width="13" height="27" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-14 74 68)"/>${glove(79,92,6.5)}</g>
+<g class="armsU"><g class="armUL"><rect x="17" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(-22 24 70)"/>${glove(13,42,6.5)}</g>
+<g class="armUR"><rect x="70" y="42" width="13" height="30" rx="6.5" fill="url(#hJacket)" ${o} transform="rotate(22 76 70)"/>${glove(87,42,6.5)}</g></g>
 <rect x="29" y="62" width="42" height="38" rx="15" fill="url(#hJacket)" ${o}/>
 <path d="M36 70 q-2 12 0 22" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
-<rect x="30" y="87" width="40" height="7" fill="#3a2418"/><rect x="45" y="85.5" width="10" height="10" rx="2.5" fill="#ffd24a" stroke="#2a1410" stroke-width="1.6"/>
-<path d="M28 66 Q50 80 72 66 L72 59 Q50 71 28 59Z" fill="#f0492f" ${o}/><path class="scarf" d="M61 70 l9 15 l-10 -3 z" fill="#c9341f" ${o}/>
+<path d="M66 70 q2 10 0 20" stroke="rgba(0,0,0,.18)" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M50 63 v22" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/><circle cx="50" cy="70" r="1.4" fill="#2a1410"/><circle cx="50" cy="77" r="1.4" fill="#2a1410"/>
+<rect x="29.5" y="86" width="41" height="7.5" rx="2" fill="#e8432b" ${t}/><rect x="45" y="85" width="10" height="10" rx="2.5" fill="#cfd6dc" ${t}/><rect x="47.5" y="87.5" width="5" height="5" rx="1" fill="#7d8890"/>
+<path d="M66 92 a4.2 5.6 0 1 0 0.1 0" fill="none" stroke="#ffb000" stroke-width="2.6"/><path d="M66 92 a4.2 5.6 0 1 0 0.1 0" fill="none" stroke="#2a1410" stroke-width=".9"/>
+<g class="chalk"><path d="M29 89 h9 v8 a4.5 4.5 0 0 1 -9 0 z" fill="#f4efe6" ${t}/><path d="M29 89 h9" stroke="#3aa0e8" stroke-width="2.4"/></g>
+<g class="packB"><rect x="25" y="58" width="50" height="45" rx="14" fill="url(#hPack)" ${o}/><path d="M27 70 Q50 58 73 70 L73 62 Q50 52 27 62Z" fill="#7a4a26" ${o}/>
+<rect x="36" y="78" width="28" height="16" rx="5" fill="#8a5530" ${t}/><path d="M38 84 h24" stroke="#5e3719" stroke-width="1.6"/><circle cx="50" cy="67" r="2.2" fill="#ffd24a" ${t}/>
+${coil(50,101)}<path d="M33 60 v-6 M67 60 v-6" stroke="#2a1410" stroke-width="5" stroke-linecap="round"/></g>
+<path class="collar" d="M28 66 Q50 80 72 66 L72 59 Q50 71 28 59Z" fill="#f0492f" ${o}/><path class="scarf" d="M61 70 l9 15 l-10 -3 z" fill="#c9341f" ${o}/>
 <circle cx="24" cy="45" r="5.5" fill="#f7bd8a" ${o}/><circle cx="76" cy="45" r="5.5" fill="#f7bd8a" ${o}/>
 <circle cx="50" cy="42" r="26.5" fill="url(#hSkin)" ${o}/>
-<circle cx="33" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/><circle cx="67" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/>
+<g class="face"><circle cx="33" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/><circle cx="67" cy="51" r="5.5" fill="#ff8a70" opacity=".5"/>
 <g class="eyes"><ellipse cx="40" cy="44" rx="5.2" ry="6.8" fill="#2a1410"/><ellipse cx="60" cy="44" rx="5.2" ry="6.8" fill="#2a1410"/><circle cx="42" cy="41" r="2.2" fill="#fff"/><circle cx="62" cy="41" r="2.2" fill="#fff"/><circle cx="38.6" cy="47" r="1" fill="#fff" opacity=".7"/><circle cx="58.6" cy="47" r="1" fill="#fff" opacity=".7"/></g>
 <path class="browL" d="M33 34 q6 -4 12 -1" stroke="#2a1410" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="browR" d="M55 33 q6 -3 12 1" stroke="#2a1410" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<path class="mouth" d="M41 55 Q50 64 59 55" stroke="#2a1410" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="mouth" d="M41 55 Q50 64 59 55" stroke="#2a1410" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="hairB"><path d="M23.6 44 A26.5 26.5 0 0 1 76.4 44 Q76 58 66 64 Q50 70 34 64 Q24 58 23.6 44Z" fill="#6a3b1f" ${o}/><path d="M33 50 q4 8 2 12 M45 54 q2 8 0 12 M57 54 q-1 8 1 12 M68 50 q-3 8 -2 12" stroke="#4a2612" stroke-width="2" fill="none" stroke-linecap="round"/></g>
 <g class="hat">${hatSVG(S.shop.eq.hat)}</g>
 <path class="sweat" d="M82 26 q5 8 0 12 q-5 -4 0 -12z" fill="#9fe0ff" stroke="#2a1410" stroke-width="1.4"/>
 </svg>`;}
@@ -2974,12 +4139,14 @@ function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt
 /* ================= GAME ================= */
 let G=null;
 function startGame(mode,opt){
-  G={mode,age:opt.age||'teens',diff:opt.diff||'medium',cat:opt.cat||'mixed',session:0,solvedRun:0,timeLeft:mode==='rush'?90:0,paused:false,ended:false,custom:opt.custom||null,dailyKey:opt.dailyKey||null,dailyWord:opt.dailyWord||null,steps:0};
+  G={mode,age:opt.age||'teens',diff:opt.diff||'medium',cat:opt.cat||'mixed',session:0,solvedRun:0,timeLeft:mode==='rush'?90:0,paused:false,ended:false,custom:opt.custom||null,dailyKey:opt.dailyKey||null,dailyWord:opt.dailyWord||null,steps:0,height:0,carry:null};
   $('#gTimerP').hidden=mode!=='rush';
-  $('#gStreakP').hidden=mode==='daily'||mode==='party'||mode==='team';
-  $('#gMode').textContent={journey:'Climb',rush:'Eruption Rush',daily:'Daily Dash',party:'Party Mode',team:'Team Race'}[mode];
+  $('#gStreakP').hidden=mode==='daily'||mode==='party'||mode==='team'||mode==='endless';
+  $('#gHeightP').hidden=mode!=='endless';
+  $('#gMode').textContent={journey:'Climb',rush:'Eruption Rush',daily:'Daily Dash',party:'Party Mode',team:'Team Race',endless:'Endless Climb'}[mode];
   const catName=G.cat==='mixed'?'Mix It Up':CATS[G.cat].name;
   $('#gMeta').textContent=mode==='party'?`${DIFF[G.diff].name} · ${DIFF[G.diff].lives} misses`:`${AGES[G.age].name} · ${DIFF[G.diff].name}${mode==='daily'?'':' · '+catName}`;
+  if(mode==='endless')endlessMeta();
   $('#gameGlim').innerHTML=glimSVG();
   teamInit(mode,opt);
   show('game');
@@ -2990,13 +4157,15 @@ function startGame(mode,opt){
 }
 function newWord(){
   let w;
-  if(G.mode==='daily'){w=G.dailyWord;if(!S.recent.includes(w.w)){S.recent.push(w.w);save();}} else if(G.mode==='party')w=G.custom; else{G.boss=G.mode==='journey'&&S.map.step>=10;w=chooseWord(G.age,G.boss?'hard':G.diff,G.cat);}
+  if(G.mode==='daily'){w=G.dailyWord;if(!S.recent.includes(w.w)){S.recent.push(w.w);save();}} else if(G.mode==='party')w=G.custom; else{G.boss=G.mode==='journey'&&S.map.step>=10;w=chooseWord(G.age,G.boss?'hard':G.mode==='endless'?endlessDiff():G.diff,G.cat);}
   const letters=[...new Set(w.w.replace(/[^A-Z]/g,''))];
-  Object.assign(G,{w,word:w.w,letters,guessed:new Set(),gone:new Set(),wrong:0,lives:DIFF[G.diff].lives,max:DIFF[G.diff].lives,combo:0,score:0,golden:pick(letters),goldFound:false,usedPower:false,clue:false,ended:false,wrongOrder:[],steps:0});
+  Object.assign(G,{w,word:w.w,letters,guessed:new Set(),gone:new Set(),wrong:0,locked:false,lives:DIFF[G.diff].lives,max:DIFF[G.diff].lives,combo:0,score:0,golden:pick(letters),goldFound:false,usedPower:false,clue:false,ended:false,wrongOrder:[],steps:0});
+  if(G.mode==='endless'&&G.carry!=null){G.lives=G.carry;G.carry=null;}
   G.clue = G.mode==='daily' || G.diff==='easy' || G.age==='kids' || (G.mode==='party'&&!!w.c);
   V.total=letters.length;V.climbT=0;V.climb=-1.2;V.lavaT=1;V.lava=1.25;V.win=0;
-  const hb=$('#heroBox');hb.style.transition='none';hb.classList.remove('rescued','party','wob');placeHero();void hb.offsetWidth;hb.style.transition='';
+  climbReset();const hb=$('#heroBox');hb.style.transition='none';hb.classList.remove('rescued','party','wob');
   renderLives();renderWord();renderKB();renderClue();renderPowers();updateHUD();
+  placeHero();void hb.offsetWidth;hb.style.transition=''; // place the climber after the word and keyboard have their final size
   setGlim(curGlim(),'happy');
   if(G.mode==='journey')mapWordStart();
   if(G.mode==='team')teamNewWord();
@@ -3019,7 +4188,7 @@ function costOf(p){return{clue:15,beam:30,breeze:20,ember:40}[p];}
 function renderPowers(){
   const off=G.mode==='daily'||G.mode==='party';
   $('#powers').style.display=G.mode==='team'||off&&(G.clue||!G.w.c)?'none':'flex';
-  $$('.pw').forEach(b=>{const p=b.dataset.pw;let dis=G.ended||G.paused||S.sparks<costOf(p);
+  $$('.pw').forEach(b=>{const p=b.dataset.pw;let dis=G.ended||G.locked||G.paused||S.sparks<costOf(p);
     if(off&&p!=='clue')b.hidden=true;else b.hidden=false;
     if(p==='clue')dis=dis||G.clue||!G.w.c;
     if(p==='ember')dis=dis||G.lives>=G.max;
@@ -3029,7 +4198,7 @@ function renderPowers(){
   $('[data-cost="clue"]').textContent=costOf('clue')+'🪙';
 }
 const wrongLeft=()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(l=>!G.letters.includes(l)&&!G.guessed.has(l)&&!G.gone.has(l));
-function updateHUD(){$('#gSparks').textContent=S.sparks;$('#gScore').textContent=G.session+G.score;$('#gStreak').textContent=S.streak;$('#gLives').textContent=G.lives;if(G.mode==='rush'||G.boss)$('#gTimer').textContent=Math.ceil(G.timeLeft);}
+function updateHUD(){$('#gSparks').textContent=S.sparks;$('#gScore').textContent=G.session+G.score;$('#gStreak').textContent=S.streak;$('#gLives').textContent=G.lives;if(G.mode==='rush'||G.boss)$('#gTimer').textContent=Math.ceil(G.timeLeft);$('#gHeight').textContent=G.height||0;}
 function announce(t){$('#wordSr').textContent=t;}
 function keyEl(L){return $(`.key[data-k="${L}"]`);}
 function floaty(text,x,y,color){const f=el('div','floaty',text);f.style.left=x+'px';f.style.top=y+'px';if(color)f.style.color=color;document.body.append(f);setTimeout(()=>f.remove(),1200);}
@@ -3037,7 +4206,7 @@ const curGlim=()=>$(G&&G.mode==='team'&&G.team?'#gameGlim2':'#gameGlim'),curBox=
 function heroJump(){const hi=curGlim();hi.style.setProperty('--lean',(G.steps%2?8:-8)+'deg');hi.classList.remove('jump');void hi.offsetWidth;if(!reduced()){hi.classList.add('jump');const st=G.steps,tm=G.team;setTimeout(()=>{if(G&&cur==='game'){const q=G.mode==='team'?tgeom(geom(),tm):geom();burst(ledgeX(q,st),q.feet-4,{n:9,colors:['#d9c2ae','#a48672','#ffe0a0'],speed:110,g:260,kind:'dot',life:.55});}},400);}placeHero();}
 
 function guess(L,{free=false}={}){
-  if(!G||G.ended||G.paused||cur!=='game')return;
+  if(!G||G.ended||G.locked||G.paused||cur!=='game')return; // locked: word is finished, waiting for the win or lose animation
   if(G.guessed.has(L)||G.gone.has(L))return;
   audioInit();
   G.guessed.add(L);const k=keyEl(L);
@@ -3045,7 +4214,7 @@ function guess(L,{free=false}={}){
     const tiles=$$('.tile').filter(t=>t.dataset.ch===L);const isGold=L===G.golden;
     // every copy of the letter shows at the same moment
     tiles.forEach(t=>{t.textContent=L;t.classList.add('on');if(isGold)t.classList.add('gold');});
-    if(G.mode==='team')teamStep();else{G.steps++;V.climbT=G.steps;}heroJump();
+    if(G.mode==='team'){teamStep();heroJump();}else{G.steps++;startClimb(G.steps);}
     const hb=curBox().getBoundingClientRect();
     if(!free){G.combo++;const mult=1+.25*Math.min(G.combo-1,8);const pts=Math.round(10*tiles.length*mult*DIFF[G.diff].mult);G.score+=pts;
       floaty('+'+pts,hb.left+hb.width/2,hb.top-6);
@@ -3055,7 +4224,7 @@ function guess(L,{free=false}={}){
     if(isGold&&!G.goldFound){G.goldFound=true;S.sparks+=25;S.stats.golden++;sfx('gold');const r=tiles[0].getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,{n:22,colors:['#fff','#ffe14d','#ffb000'],speed:260,g:300,kind:'star'});floaty('+25 🪙 Golden letter!',innerWidth/2,geom().h-70,'#fff3a0');
       if(S.stats.golden>=5)unlock('golden5');}
     setGlim(curGlim(),(G.combo>=3||isGold)?'cheer':G.lives<=2?'worried':'happy');
-    if(G.letters.every(l=>G.guessed.has(l)))setTimeout(win,560);
+    if(G.letters.every(l=>G.guessed.has(l))){G.locked=true;setTimeout(win,560);}
   }else{
     G.wrong++;G.lives--;G.combo=0;$('#combo').classList.remove('show');G.wrongOrder.push(L);
     if(k)k.classList.add('miss');
@@ -3065,7 +4234,7 @@ function guess(L,{free=false}={}){
     setGlim(curGlim(),'oops');
     if(G.lives===1)lastChance();
     if(G.mode==='team'&&G.lives>0)teamTurn(1-G.team);
-    if(G.lives<=0)setTimeout(lose,650);
+    if(G.lives<=0){G.locked=true;setTimeout(lose,650);}
     else if(G.lives>2){const w0=G.word;setTimeout(()=>{if(G&&!G.ended&&G.word===w0&&G.lives>2)setGlim(curGlim(),'happy');},750);}
   }
   if(k)k.disabled=true;
@@ -3085,7 +4254,7 @@ addEventListener('keydown',e=>{
 $('#powers').addEventListener('click',e=>{const b=e.target.closest('.pw');if(!b||b.disabled)return;usePower(b.dataset.pw);});
 function spend(p){const c=costOf(p);if(S.sparks<c)return false;S.sparks-=c;if(p!=='clue')G.usedPower=true;sfx('power');return true;}
 function usePower(p){
-  if(G.ended||G.paused)return;
+  if(!G||G.ended||G.locked||G.paused)return;
   const free=p==='clue'&&(G.mode==='party');
   if(!free&&!spend(p))return;
   if(p==='clue'){G.clue=true;renderClue();}
@@ -3097,7 +4266,7 @@ function usePower(p){
 
 /* win / lose */
 function win(){
-  if(G.ended)return;G.ended=true;clearCombo();$('#scene').classList.remove('danger');
+  if(!G||G.ended)return;G.ended=true;clearCombo();$('#scene').classList.remove('danger');
   if(G.mode==='team'){teamRoundEnd(true);return;}
   const d=DIFF[G.diff];const bonus=Math.round((50+G.lives*20)*d.mult);const perfect=G.wrong===0;const perfBonus=perfect?Math.round(40*d.mult):0;
   const streakBonus=(G.mode==='journey'&&S.streak>=2)?Math.min(S.streak,10)*10:0;
@@ -3117,14 +4286,16 @@ function win(){
   updateHUD();renderPowers();
   if(G.mode==='daily')finishDaily(true);
   save();
+  if(G.mode==='endless'){endlessStep(newA);return;}
   if(G.mode==='rush'){floaty('+12s ⏱',innerWidth/2,innerHeight*.3,'#7ee0b2');setTimeout(()=>{if(G&&G.mode==='rush'&&G.timeLeft>0&&cur==='game')newWord();},1300);newA.forEach(id=>toastAch(id));return;}
   setTimeout(()=>result({win:true,lines:[['Letters & combos',G.score],[`Lava distance (${G.lives} left)`,bonus],...(perfBonus?[['Flawless bonus 💎',perfBonus]]:[]),...(streakBonus?[['Streak bonus 🔥',streakBonus]]:[])],total,sparks,lv,newA}),G.summit?3000:1500);
 }
 function lose(){
-  if(G.ended)return;G.ended=true;clearCombo();if(G.boss)stopTimer();$('#scene').classList.remove('danger');
+  if(!G||G.ended)return;G.ended=true;clearCombo();if(G.boss)stopTimer();$('#scene').classList.remove('danger');
   $$('.tile').forEach(t=>{if(!t.classList.contains('on')){t.textContent=t.dataset.ch;t.classList.add('miss');}});
   if(G.mode==='team'){teamRoundEnd(false);return;}
   S.stats.played++;
+  if(G.mode==='endless'){endlessOver();return;}
   const hadStreak=S.streak;if(G.mode==='journey')S.streak=0;
   const sparks=G.mode==='party'?0:2;S.sparks+=sparks;const lv=addXP(Math.round(G.score/4)+5);
   // a rescue rope pulls the climber to safety just as the lava surges
@@ -3135,6 +4306,38 @@ function lose(){
   save();
   if(G.mode==='rush'){G.session+=G.score;floaty('Rescued! Next word',innerWidth/2,innerHeight*.3,'#ffb3a6');setTimeout(()=>{if(G&&G.mode==='rush'&&G.timeLeft>0&&cur==='game')newWord();},1700);return;}
   setTimeout(()=>result({win:false,lines:[['Letters found',G.score]],total:G.score,sparks,lv,newA,hadStreak}),1700);
+}
+/* ================= ENDLESS CLIMB =================
+   One long climb. Misses carry over from word to word, and each solved word cools the lava
+   back one step. Words get longer every 5 words. The run ends when the lava catches you. */
+function endlessDiff(){const o=['easy','medium','hard'];return o[Math.min(2,o.indexOf(G.diff)+Math.floor(G.height/5))];}
+function endlessMeta(){$('#gMeta').textContent=`${AGES[G.age].name} · Best ${S.stats.bestClimb||0} words`;}
+function endlessStep(newA){
+  G.height++;G.carry=Math.min(G.max,G.lives+1);const cooled=G.carry>G.lives;
+  const g=geom();let msg=`🏔️ Height ${G.height}`+(cooled?' · lava cooled':'');
+  if(G.height%5===0){S.sparks+=20;msg=`🏔️ Height ${G.height}! +20 🪙`;burst(innerWidth/2,g.surf,{n:30,colors:['#bff4ff','#7fe0ff','#fff'],speed:240,g:240,kind:'star'});}
+  if(G.height>(S.stats.bestClimb||0)&&(S.stats.bestClimb||0)>0&&!G.newBest){G.newBest=true;msg='🏆 New best height!';}
+  floaty(msg,innerWidth/2,innerHeight*.3,'#bff4ff');updateHUD();save();newA.forEach(id=>toastAch(id));
+  setTimeout(()=>{if(G&&G.mode==='endless'&&cur==='game'&&!G.paused)newWord();else if(G&&G.mode==='endless')G.waitNext=true;},1400);
+}
+function endlessOver(){
+  stopTimer();S.stats.played++;G.session+=G.score;
+  const prev=S.stats.bestClimb||0,best=G.height>prev;S.stats.bestClimb=Math.max(prev,G.height);
+  const sparks=G.height*4+2;S.sparks+=sparks;const lv=addXP(G.height*15+Math.round(G.session/6)+5);
+  $('#heroBox').classList.add('rescued');setGlim(curGlim(),'oops');V.lavaT=-.3;V.shake=1;lavaSplash(reduced()?8:60);
+  sfx('lose');updateHUD();renderPowers();save();
+  setTimeout(()=>{if(!G||G.mode!=='endless')return;
+    const sh=$('#resultSheet');sh.textContent='';const gb=el('div','glim-mini');gb.innerHTML=glimSVG();sh.append(gb);
+    const h=el('h2',null,G.height?'The lava caught up!':'Rescued just in time!');h.id='rTitle';sh.append(h);
+    sh.append(el('div','big-word',G.word));
+    if(best&&G.height>0)sh.append(el('div','levelup','🏆 New best height!'));
+    const L=el('div','lines');[['Height reached',G.height+(G.height===1?' word':' words')],['Best ever',S.stats.bestClimb+(S.stats.bestClimb===1?' word':' words')]].forEach(([n,v])=>{const d=el('div');d.append(el('span',null,n),el('b',null,String(v)));L.append(d);});
+    const t=el('div','total');t.append(el('span',null,'Score'),el('b',null,String(G.session)));L.append(t);
+    const sp=el('div');sp.append(el('span',null,'Coins earned'),el('b',null,'+'+sparks+' 🪙'));L.append(sp);sh.append(L);
+    if(lv)sh.append(el('div','levelup',`⬆️ Level ${S.level}!`));
+    const act=el('div','actions');const again=el('button','btn primary','Climb again 🏔️');again.onclick=()=>{closeModal('#resultModal');startGame('endless',{age:G.age,diff:G.diff,cat:G.cat});};
+    const mn=el('button','btn','Main menu');mn.onclick=()=>{closeModal('#resultModal');endGame();};act.append(again,mn);sh.append(act);openModal('#resultModal');
+    setTimeout(()=>again.focus(),400);},1700);
 }
 function clearCombo(){$('#combo').classList.remove('show');}
 function addXP(x){S.xp+=x;let up=false;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;up=true;}
@@ -3283,19 +4486,22 @@ $('#resetBtn').onclick=()=>confirmBox('This erases your level, coins, achievemen
 /* daily */
 function startDaily(){audioInit();const key=today();
   const p=pool(S.prefs.age,'mixed').filter(w=>w.w.replace(/ /g,'').length>=(S.prefs.age==='kids'?3:5));
-  const w=p[hashStr(key+'|'+S.prefs.age)%p.length];
+  // same starting point for everyone today, but skip words this player has already had, so the daily word is never a repeat
+  const h=hashStr(key+'|'+S.prefs.age),used=new Set(S.recent);let w=p[h%p.length];
+  for(let i=0;i<p.length;i++){const c=p[(h+i*7919)%p.length];if(!used.has(c.w)){w=c;break;}}
+  if(S.daily.done[key]&&S.daily.done[key].w)w=ALL.find(x=>x.w===S.daily.done[key].w)||w;
   if(S.daily.done[key]){const d=S.daily.done[key];G={mode:'daily',w,word:w.w,dailyKey:key};const sh=$('#resultSheet');sh.textContent='';
     const h=el('h2',null,"Today's Daily Dash");h.id='rTitle';sh.append(h);sh.append(el('div','big-word',w.w));sh.append(Object.assign(el('p','muted',d.win?`You solved it with ${d.wrong} wrong guess${d.wrong===1?'':'es'}. 🎉`:'The lava won this one.'),{style:'text-align:center'}));
     sh.append(Object.assign(el('p',null,`📅 Daily streak: ${S.daily.streak}`),{style:'text-align:center;font-weight:800'}));
     const act=el('div','actions');const share=el('button','btn primary','Share result 📋');share.onclick=()=>shareDaily(share,d);const cd=el('p','tiny');cd.style.textAlign='center';tickCountdown(cd);const mn=el('button','btn','Close');mn.onclick=()=>{closeModal('#resultModal');G=null;};act.append(share,cd,mn);sh.append(act);openModal('#resultModal');return;}
   G=null;startGame('daily',{age:S.prefs.age,diff:'medium',cat:'mixed',dailyKey:key,dailyWord:w});}
-function finishDaily(won){const key=G.dailyKey;S.daily.done[key]={win:won,wrong:G.wrong,lives:G.lives,max:G.max,age:G.age,order:G.wrongOrder.length};
+function finishDaily(won){const key=G.dailyKey;S.daily.done[key]={w:G.word,win:won,wrong:G.wrong,lives:G.lives,max:G.max,age:G.age,order:G.wrongOrder.length};
   if(S.daily.last!==key){S.daily.streak=S.daily.last===yesterday()?S.daily.streak+1:1;S.daily.last=key;S.daily.best=Math.max(S.daily.best,S.daily.streak);G.dailyBonus=20*Math.min(S.daily.streak,7);S.sparks+=G.dailyBonus;}
   // keep only recent days
   const ks=Object.keys(S.daily.done).sort();while(ks.length>30)delete S.daily.done[ks.shift()];
   const n=[];if(unlock('daily1',true))n.push('daily1');if(S.daily.streak>=3&&unlock('daily3',true))n.push('daily3');n.forEach(id=>setTimeout(()=>toastAch(id),2200));}
 function shareDaily(btn,d){d=d||S.daily.done[G.dailyKey];if(!d)return;
-  const lit='🧗'.repeat(d.lives),dark='🌋'.repeat(d.max-d.lives);
+  const lv=Math.max(0,Math.min(d.max,d.lives));const lit='🧗'.repeat(lv),dark='🌋'.repeat(d.max-lv);
   const txt=`Lava Ledge Daily Dash ${G.dailyKey}\n${lit}${dark}\n${d.win?(d.wrong===0?'Flawless! 💎':`Solved with ${d.wrong} miss${d.wrong===1?'':'es'}`):'The lava won today 🌋'}\n📅 Streak: ${S.daily.streak}`;
   const done=()=>{btn.textContent='Copied! ✓';setTimeout(()=>btn.textContent='Share result 📋',1800);};
   if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({text:txt}).catch(()=>{});return;}
@@ -3473,6 +4679,7 @@ const TROPHIES=[
  {id:'climber',n:'Mountaineer',d:'Mountains conquered',v:()=>S.map.m,t:[1,5,12]},
  {id:'daily',n:'Daily Faithful',d:'Best Daily Dash streak',v:()=>S.daily.best,t:[3,7,30]},
  {id:'rush',n:'Rush Master',d:'Words in one Rush',v:()=>S.stats.rushWords,t:[5,10,15]},
+ {id:'endless',n:'Sky Climber',d:'Best Endless Climb height',v:()=>S.stats.bestClimb||0,t:[5,15,30]},
  {id:'golden',n:'Gold Digger',d:'Golden letters found',v:()=>S.stats.golden,t:[10,50,200]},
  {id:'gems',n:'Gem Hunter',d:'Gems caught',v:()=>S.stats.stars||0,t:[5,25,100]},
  {id:'style',n:'Style Star',d:'Shop items owned',v:()=>Object.keys(S.shop.own).length,t:[1,6,15]}
@@ -3593,7 +4800,48 @@ document.addEventListener('visibilitychange',()=>{if(!TR.el)return;if(document.h
 {const p0=window.onAppPause,r0=window.onAppResume;window.onAppPause=()=>{p0&&p0();if(TR.el)TR.el.pause();};window.onAppResume=()=>{r0&&r0();trPlay();};}
 XREADY=true;
 
-window.__glimmer={get G(){return G},get TR(){return TR},HAVE,music:s=>music(s),get S(){return S},guess:(l)=>guess(l),get SHOP(){return SHOP},get TROPHIES(){return TROPHIES},get V(){return V},checkTrophies,mtnName,shopTap,albumAdd,chooseWord,pool,save,AGES,DIFF,CATS,ALL};
+
+/* ================= LAVA EFFECTS QUALITY =================
+   Auto (default): High on phones and computers with enough power, Normal on older devices.
+   While High is on, the game watches its own frame rate. If Auto sees it slowing down, it switches
+   to Normal for good on that device, so older phones never lag. Reduce motion always wins. */
+const FX={on:false,why:''};let fxWatch={t:0,n:0,since:0};
+function fxStrongDevice(){const cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||8;return cores>=6&&mem>=4;}
+function fxDecide(){const m=S.settings.fx||'auto';fxWatch={t:0,n:0,since:performance.now()};
+  if(reduced()){FX.on=false;FX.why='Off while Reduce motion is on.';}
+  else if(m==='high'){FX.on=true;FX.why='Extra lava, embers, steam and heat shimmer.';}
+  else if(m==='normal'){FX.on=false;FX.why='The classic look. Easiest on the battery.';}
+  else if(S.fxSlow){FX.on=false;FX.why='Auto chose Normal because this device was slowing down.';}
+  else if(fxStrongDevice()){FX.on=true;FX.why='Auto chose High for this device.';}
+  else{FX.on=false;FX.why='Auto chose Normal to keep this device running smoothly.';}
+  const n=document.getElementById('fxNote');if(n)n.textContent=FX.why;}
+// called every frame by the scene with the frame time in seconds
+function fxTick(dt){if(!FX.on||(S.settings.fx||'auto')!=='auto'||document.hidden)return;const now=performance.now();
+  if(now-fxWatch.since<4000)return; // ignore the first seconds after loading or switching
+  fxWatch.t+=dt;fxWatch.n++;if(fxWatch.t<3)return;
+  const avg=fxWatch.t/fxWatch.n;fxWatch.t=0;fxWatch.n=0;
+  if(avg>1/40){S.fxSlow=true;save();fxDecide();}}
+const _renderSettingsBase=renderSettings;
+renderSettings=function(){_renderSettingsBase();const m=S.settings.fx||'auto';
+  document.querySelectorAll('#sFx [data-fx]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fx===m?'true':'false'));fxDecide();};
+document.getElementById('sFx').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;sfx('tap');
+  S.settings.fx=b.dataset.fx;if(b.dataset.fx!=='normal')S.fxSlow=false;save();renderSettings();});
+document.getElementById('sRed').addEventListener('click',()=>fxDecide());
+document.addEventListener('visibilitychange',()=>{fxWatch={t:0,n:0,since:performance.now()};});
+fxDecide();
+window.__fx={FX,tick:dt=>fxTick(dt),decide:()=>fxDecide(),render:()=>renderSettings(),resetWatch:()=>{fxWatch={t:0,n:0,since:-1e9};}}; // test hook
+
+
+/* ================= ENDLESS CLIMB (menu and setup) ================= */
+const _renderSetupEndless=renderSetup;
+renderSetup=function(){_renderSetupEndless();if(setupMode==='endless')$('#setupTitle').textContent='Endless Climb 🏔️';};
+const _renderMenuEndless=renderMenu;
+renderMenu=function(){_renderMenuEndless();const b=S.stats.bestClimb||0;$('#endlessSub').textContent=b?`Best height: ${b} ${b===1?'word':'words'}`:'How high can you go?';};
+// Try again in the pause menu starts a new run, and the next word waits while paused
+{const rb=$('#restartBtn'),_restart=rb.onclick;rb.onclick=()=>{if(!G){closeModal('#pauseModal');return;}if(G.mode==='endless'){closeModal('#pauseModal');startGame('endless',{age:G.age,diff:G.diff,cat:G.cat});return;}_restart();};}
+{const _resumeE=resume;resume=function(){_resumeE();if(G&&G.mode==='endless'&&G.waitNext){G.waitNext=false;newWord();}};$('#resumeBtn').onclick=resume;}
+
+window.__glimmer={glimSVG:j=>glimSVG(j),show:id=>show(id),startGame:(m,o)=>startGame(m,o),get G(){return G},get TR(){return TR},HAVE,music:s=>music(s),get S(){return S},guess:(l)=>guess(l),get SHOP(){return SHOP},get TROPHIES(){return TROPHIES},get V(){return V},checkTrophies,mtnName,shopTap,albumAdd,chooseWord,pool,save,AGES,DIFF,CATS,ALL};
 })();
 </script>
 </body>
